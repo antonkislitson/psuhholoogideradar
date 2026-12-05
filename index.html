@@ -249,7 +249,7 @@ function initMap(){
     p.addTo(cLayer);cPoly[c.name]=p;
     bubs[c.name]=L.marker(c.c,{interactive:false,keyboard:false,icon:L.divIcon({className:'bub',html:'<span></span>',iconSize:[30,30]})}).addTo(bubLayer);
   });
-  L.polygon([[[85,-180],[85,180],[-85,180],[-85,-180]],...G.mk.flatMap(c=>c.r)],{pane:'mask',stroke:false,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(map);
+  L.polygon([[[56.6,20.2],[60.4,20.2],[60.4,29.6],[56.6,29.6]],...G.mk.flatMap(c=>c.r)],{pane:'mask',stroke:false,fillColor:'#ffffff',fillOpacity:1,interactive:false,noClip:true,smoothFactor:0}).addTo(map);
   map.on('zoomend',()=>{zoomLayers();paintMap()});
   G.ov.forEach(o=>{
     const p=L.polygon(o.r,{color:'#5570ec',weight:1,fillOpacity:.5,fillColor:COL[0]});
