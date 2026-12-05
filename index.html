@@ -93,7 +93,7 @@ svg.zoomed .cty.on{fill:var(--bg)!important}
 .pin.on::before,.pin:hover::before{background:var(--acc);border-color:#fff}.pin.on span,.pin:hover span{color:#fff}
 .pin-c::before{background:var(--c4);border-color:#fff}.pin-c span{color:#fff}
 .tip{font:inherit;font-size:13px}
-.mapui{position:absolute;left:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+.mapui{position:absolute;left:62px;top:26px;display:flex;gap:8px;flex-wrap:wrap;z-index:1000}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip .n{font-variant-numeric:tabular-nums;opacity:.75}
@@ -152,7 +152,7 @@ footer .priv p{margin:0 0 10px;font-size:14px;color:var(--ink)}footer .priv .chi
 footer .src{margin:14px 0 0}
 footer{padding:14px max(4vw,16px);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 @media(max-width:900px){main{grid-template-columns:1fr}.mapw{border-right:0;border-bottom:1px solid var(--line)}.fig{min-height:0;height:auto;aspect-ratio:711/468}aside{max-height:none;position:static}.list{overflow:visible}}
-@media(max-width:600px){.legend{display:none}.mapui{position:static;margin-bottom:8px}.ph h2{font-size:22px}}
+@media(max-width:600px){.legend{display:none}.mapui{position:absolute;left:54px;top:22px;margin:0}.ph h2{font-size:22px}}
 </style>
   <aside aria-live="polite">
     <div class="ph">
