@@ -248,23 +248,22 @@ function initMap(){
     bubs[c.name]=L.marker(c.c,{interactive:false,keyboard:false,icon:L.divIcon({className:'bub',html:'<span></span>',iconSize:[30,30]})}).addTo(bubLayer);
   });
   G.ov.forEach(o=>{
-    const p=L.polygon(o.r,{color:'#ffffff',weight:1,fillOpacity:.5,fillColor:COL[0]});
+    const p=L.polygon(o.r,{color:'#5570ec',weight:1,fillOpacity:.5,fillColor:COL[0]});
     p.bindTooltip('',{sticky:true,direction:'top',className:'tip'});
     p.on('click',()=>{if(o.mk!==st.m){pickCounty(o.mk);return}pickMuni(o)});
-    p.on('mouseover',()=>p.setStyle({weight:2,color:'#141c4d'}));p.on('mouseout',()=>p.setStyle({weight:o.name===st.o?2.4:1,color:o.name===st.o?'#141c4d':'#ffffff'}));
+    p.on('mouseover',()=>p.setStyle({weight:2,color:'#141c4d'}));p.on('mouseout',()=>p.setStyle({weight:o.name===st.o?2.4:1,color:o.name===st.o?'#141c4d':(o.mk===st.m?'#5570ec':'#b9c3ea')}));
     mPoly[o.name]={p,o};
   });
-  new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+  new ResizeObserver(()=>{map.invalidateSize();if(!st.m||st.m==='online')map.fitBounds(EST,{padding:[8,8],animate:false})}).observe($('map'));
 }
 function paintMap(){
   if(!map)return;
   const t=T[st.lang],c=countBy(x=>x.m);
   G.mk.forEach(g=>{const n=c[g.name]||0;cPoly[g.name].setStyle({fillColor:COL[bucket(n)],fillOpacity:st.m==='online'?.25:.62});
     const el=bubs[g.name].getElement();if(el){el.firstChild.textContent=n;el.classList.toggle('z',!n);el.style.setProperty('--s',(n?26+Math.sqrt(n)*3.2:20)+'px')}});
-  bubLayer.getPane().style.display='';
   if(st.m&&st.m!=='online'){const co=countBy(x=>x.ov);
     Object.values(mPoly).forEach(({p,o})=>{const n=co[o.name]||0,inC=o.mk===st.m,on=o.name===st.o;
-      p.setStyle({fillColor:inC?COL[bucket(n)]:'#dfe3ef',fillOpacity:inC?(st.o&&!on?.25:.5):.12,weight:on?2.4:1,color:on?'#141c4d':'#ffffff'});
+      p.setStyle({fillColor:inC?COL[bucket(n)]:'#dfe3ef',fillOpacity:inC?(st.o&&!on?.3:.6):.15,weight:on?2.4:1,color:on?'#141c4d':(inC?'#5570ec':'#b9c3ea')});
       p.setTooltipContent(esc(o.name)+' · '+esc(t.cnt(n)))})}
 }
 function drawPoints(){
