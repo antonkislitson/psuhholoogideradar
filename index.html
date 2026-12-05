@@ -233,8 +233,9 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 function bucket(n){return n===0?0:n<3?1:n<10?2:n<40?3:4}
 function countBy(f){const c={};D.people.filter(match).forEach(p=>new Set(p.pl.map(f).filter(Boolean)).forEach(m=>c[m]=(c[m]||0)+1));return c}
 function initMap(){
-  map=L.map('map',{zoomSnap:.25,minZoom:6,maxZoom:18,scrollWheelZoom:false,dragging:!isTouch,tap:false,maxBounds:[[56.5,20],[60.6,30]],attributionControl:true});
-  L.tileLayer('https://tiles.maaamet.ee/tm/tms/1.0.0/hallkaart@GMC/{z}/{x}/{y}.png',{tms:true,maxZoom:18,
+  map=L.map('map',{zoomSnap:.25,minZoom:6,maxZoom:18,scrollWheelZoom:false,dragging:!isTouch,tap:false,maxBounds:[[57.0,20.8],[60.1,29.0]],maxBoundsViscosity:.8,attributionControl:true});
+  map.createPane('mask');map.getPane('mask').style.zIndex=250;map.getPane('mask').style.pointerEvents='none';
+  L.tileLayer('https://tiles.maaamet.ee/tm/tms/1.0.0/hallkaart@GMC/{z}/{x}/{y}.png',{tms:true,maxZoom:18,opacity:.5,
     attribution:'Aluskaart, piirid ja aadressid: <a href="https://geoportaal.maaamet.ee/opendata-licence" target="_blank" rel="noopener">Maa- ja Ruumiamet</a> 2026'}).addTo(map);
   map.fitBounds(EST,{padding:[8,8]});
   cLayer=L.layerGroup().addTo(map);mLayer=L.layerGroup();bubLayer=L.layerGroup().addTo(map);
@@ -247,6 +248,8 @@ function initMap(){
     p.addTo(cLayer);cPoly[c.name]=p;
     bubs[c.name]=L.marker(c.c,{interactive:false,keyboard:false,icon:L.divIcon({className:'bub',html:'<span></span>',iconSize:[30,30]})}).addTo(bubLayer);
   });
+  L.polygon([[[85,-180],[85,180],[-85,180],[-85,-180]],...G.mk.flatMap(c=>c.r)],{pane:'mask',stroke:false,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(map);
+  map.on('zoomend',zoomLayers);
   G.ov.forEach(o=>{
     const p=L.polygon(o.r,{color:'#5570ec',weight:1,fillOpacity:.5,fillColor:COL[0]});
     p.bindTooltip('',{sticky:true,direction:'top',className:'tip'});
@@ -266,11 +269,15 @@ function paintMap(){
       p.setStyle({fillColor:inC?COL[bucket(n)]:'#dfe3ef',fillOpacity:inC?(st.o&&!on?.3:.6):.15,weight:on?2.4:1,color:on?'#141c4d':(inC?'#5570ec':'#b9c3ea')});
       p.setTooltipContent(esc(o.name)+' · '+esc(t.cnt(n)))})}
 }
+const ptsOn=()=>map&&st.m!=='online'&&(!!st.m||map.getZoom()>=9);
+function zoomLayers(){if(!map)return;const pv=ptsOn();
+  if(pv&&!map.hasLayer(pLayer)){pLayer.addTo(map);drawPoints()}else if(!pv&&map.hasLayer(pLayer))map.removeLayer(pLayer);
+  const bv=!st.m&&map.getZoom()<9;if(bv&&!map.hasLayer(bubLayer)){bubLayer.addTo(map);paintMap()}else if(!bv&&map.hasLayer(bubLayer))map.removeLayer(bubLayer)}
 function drawPoints(){
   if(!map)return;pLayer.clearLayers();
-  if(!st.m||st.m==='online')return;
+  if(!ptsOn())return;
   const cnt={};
-  D.people.filter(match).forEach(p=>new Set(p.pl.filter(x=>x.pt!=null&&x.m===st.m).map(x=>x.pt)).forEach(i=>cnt[i]=(cnt[i]||0)+1));
+  D.people.filter(match).forEach(p=>new Set(p.pl.filter(x=>x.pt!=null&&(!st.m||x.m===st.m)).map(x=>x.pt)).forEach(i=>cnt[i]=(cnt[i]||0)+1));
   Object.entries(cnt).forEach(([i,n])=>{const q=D.places[i],sel=st.ps&&st.ps.has(+i);
     const m=L.marker([q.lat,q.lon],{n,icon:L.divIcon({html:n>1?`<span>${n}</span>`:'',className:'pin'+(sel?' on':''),iconSize:n>1?[28,28]:[16,16]})});
     m.on('click',()=>{st.ps=new Set([+i]);setBack();render();drawPoints()});
@@ -278,11 +285,12 @@ function drawPoints(){
 }
 function setLayers(){
   const z=st.m&&st.m!=='online';
-  if(z){map.removeLayer(cLayer);map.removeLayer(bubLayer);if(!map.hasLayer(mLayer)){Object.values(mPoly).forEach(({p})=>p.addTo(mLayer));mLayer.addTo(map)}if(!map.hasLayer(pLayer))pLayer.addTo(map)}
-  else{map.removeLayer(mLayer);map.removeLayer(pLayer);if(!map.hasLayer(cLayer))cLayer.addTo(map);if(st.m!=='online'&&!map.hasLayer(bubLayer))bubLayer.addTo(map);if(st.m==='online')map.removeLayer(bubLayer)}
+  if(z){map.removeLayer(cLayer);if(!map.hasLayer(mLayer)){Object.values(mPoly).forEach(({p})=>p.addTo(mLayer));mLayer.addTo(map)}}
+  else{map.removeLayer(mLayer);if(!map.hasLayer(cLayer))cLayer.addTo(map)}
+  zoomLayers();
   if(z){map.scrollWheelZoom.enable();map.dragging.enable()}else{map.scrollWheelZoom.disable();if(isTouch)map.dragging.disable()}
 }
-function setBack(){const b=$('back'),t=T[st.lang];b.hidden=!st.m;$('backT').textContent=st.ps?(st.o||cname(st.m)):st.o?cname(st.m):t.all}
+function setBack(){const b=$('back'),t=T[st.lang];b.hidden=!st.m&&!st.ps;$('backT').textContent=st.ps?(st.o||(st.m?cname(st.m):t.all)):st.o?cname(st.m):t.all}
 function pickCounty(name){
   st.m=name;st.o=null;st.ps=null;setLayers();
   const g=G.mk.find(g=>g.name===name);map.flyToBounds(g.bb,{padding:[24,24],duration:.7});
