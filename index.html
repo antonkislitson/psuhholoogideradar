@@ -126,12 +126,12 @@ aside{display:flex;flex-direction:column;max-height:calc(100vh - 120px);position
 .badge.chk{background:light-dark(#fff3df,#3a2a12);color:light-dark(#8a4b00,#f3c27a)}
 .badge.chk i{background:light-dark(#e08a1e,#c98a2e)}
 .kut{font-size:14px;font-weight:500}
-.reg{font-size:13px;color:var(--mute)}
+.reg{font-size:14px;color:var(--mute)}
 .reg a{color:inherit}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px}
-.tag{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--c0)}
-.grp{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.grp span{font-size:12.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--c1);color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.tag{font-size:14.5px;padding:3px 10px;border-radius:6px;background:var(--c0)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.grp span{font-size:14px;padding:2px 10px;border-radius:999px;border:1px solid var(--c1);color:var(--mute)}
 .tag.l{font-weight:600;letter-spacing:.02em}
 .pl{font-size:14px;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
 .pl b{font-weight:500}
@@ -374,7 +374,7 @@ function card(p,i){
   <h3>${esc(p.n)}</h3>
   ${p.nc?`<div class="badge nc"><i aria-hidden="true">!</i>${esc(SRC[st.lang].ncb)}</div>${p.ks&&!['puudub','.'].includes(p.ks)?`<div class="reg">${esc(SRC[st.lang].self)}: ${esc(p.ks)}</div>`:''}`:`<div class="badge ${p.chk?'chk':''}"><i aria-hidden="true">${p.chk?'?':'✓'}</i>${p.chk?t.chk:t.ok}</div>`}
   ${p.nc?'':`<div class="kut">${main.map(k=>esc(t.k[k])).join(' · ')}${spec.length?' <span class="reg">+ '+esc(spec.join(', '))+'</span>':''}</div>`}
-  <div class="reg">${p.nc?'':p.lk?`<a href="${esc(p.lk)}" target="_blank" rel="noopener">${t.reg} ${esc(p.nr.split(';')[0])}</a>`:esc(p.nr)}${p.u?' · '+t.until+' '+esc(p.u):''}</div>
+  <div class="reg">${p.nc?'':p.lk?`<a href="${esc(p.lk)}" target="_blank" rel="noopener">${t.reg} ${esc(p.nr.split(';')[0])}</a>`:esc(p.nr)}</div>
   <div class="tags">${p.sv.map(s=>`<span class="tag">${esc(t.sv[s])}</span>`).join('')}${p.l.map(l=>`<span class="tag l" title="${esc(t.L[l]||l)}">${esc(l==='uk'?'UA':l.toUpperCase())}</span>`).join('')}</div>
   ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}
   ${pls.map(x=>`<div class="pl"><b>${esc(x.o||'')}</b><br>${x.m==='online'?esc(t.onl):esc([x.a,x.c].filter(Boolean).join(', '))}${!st.m&&x.m!=='online'?' · '+esc(cname(x.m)):''}
