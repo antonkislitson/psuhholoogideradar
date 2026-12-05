@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Psühholoogide Radar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%232343e6%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+<meta name="description" content="Psühholoogide Radar – kinnitatud kutsega psühholoogid kaardil. Otsi maakonna, keele ja kutse järgi.">
+<meta property="og:title" content="Psühholoogide Radar"><meta property="og:description" content="Kinnitatud kutsega psühholoogid Eesti kaardil.">
+<meta property="og:url" content="https://psuhholoogideradar.ee/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, caring, trustworthy — a public-service finder, not an ad.
+   IDEA: a radar screen: tap a county and a soft pulse answers, then the map leans in.
+   PICTURE: Estonia's 15 maakonnad as one large map, shaded by how many verified specialists work there.
+   COLOUR and TYPE: ETIS logo blue (#2343E6) as the darkest county step, deep navy ink, coral pulse; Open Sans (Latin + Cyrillic).
+   LAYOUT: header with language switch; map left, list panel right; stacks under 900px. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#141c4d;--mute:#5a6286;--line:#e2e6f6;--card:#ffffff;--c0:#e8ecfb;--c1:#c5cff8;--c2:#8c9ef2;--c3:#5570ec;--c4:#2343e6;--acc:#ff6f59;--ok:#2343e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Open Sans',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.hctl{gap:6px;flex-wrap:nowrap}.tabs button{padding:0 9px;font-size:13.5px;white-space:nowrap}.lang button{min-width:34px!important;font-size:13.5px}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.topf{display:inline-block;margin-top:8px;font-size:14px;font-weight:500;color:var(--c4)}
+.hctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.tabs{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.tabs button{border:0;background:none;min-height:40px;padding:0 16px;border-radius:999px;font-weight:500;cursor:pointer;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--c0);color:var(--c4)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.lang button{border:0;background:none;min-width:48px;height:40px;border-radius:999px;cursor:pointer;color:var(--mute);font-weight:500}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+  <div><h1>Psühholoogide Radar</h1><p class="sub" id="sub"></p><a class="topf" id="topf" target="_blank" rel="noopener"></a></div>
+  <div class="hctl"><nav class="tabs" role="tablist"><button role="tab" data-v="kaart" id="tabK"></button><button role="tab" data-v="miks" id="tabM"></button></nav>
+  <div class="lang" role="group" aria-label="Keel / Язык / Language">
+    <button data-l="et">ET</button><button data-l="ru">RU</button><button data-l="en">EN</button>
+  </div></div>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0;min-height:calc(100vh - 120px)}
+.mapw{position:relative;border-right:1px solid var(--line);padding:16px}
+.fig{position:relative;height:100%;min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+svg.pan{touch-action:none;cursor:grab}svg.pan.drag{cursor:grabbing}svg.drag *{cursor:grabbing!important}
+.pt.still{animation:none}
+.zc{position:absolute;left:16px;bottom:14px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;z-index:2}
+.zc[hidden]{display:none}.zc button{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}.zc button+button{border-top:1px solid var(--line)}
+.hint{position:absolute;left:72px;bottom:18px;font-size:13px;color:var(--mute);pointer-events:none}
+.cty{fill:var(--c0);stroke:var(--bg);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .25s,opacity .4s}
+.cty[data-b="1"]{fill:var(--c1)}.cty[data-b="2"]{fill:var(--c2)}.cty[data-b="3"]{fill:var(--c3)}.cty[data-b="4"]{fill:var(--c4)}
+.cty:focus{outline:none}.cty:focus-visible{stroke:var(--acc);stroke-width:3}
+.cty:hover{filter:brightness(1.06) saturate(1.2);stroke:var(--ink)}
+svg.zoomed .cty:not(.on){opacity:.28}
+.cty.on{stroke:var(--ink);stroke-width:2}
+svg.zoomed .cty.on{fill:var(--bg)!important}
+.bub{pointer-events:none;transition:opacity .3s}
+.bub circle{fill:var(--card);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.bub text{fill:var(--ink);font-weight:600;text-anchor:middle;dominant-baseline:central}
+.bub.z circle{stroke:var(--line)}.bub.z text{fill:var(--mute);font-weight:500}
+.bub.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.mun{fill:var(--c0);stroke:var(--bg);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .25s,opacity .3s}
+.mun[data-b="1"]{fill:var(--c1)}.mun[data-b="2"]{fill:var(--c2)}.mun[data-b="3"]{fill:var(--c3)}.mun[data-b="4"]{fill:var(--c4)}
+.mun:hover{stroke:var(--ink)}.mun.on{stroke:var(--ink);stroke-width:2}svg.mz .mun:not(.on){opacity:.4}
+.mun.out{opacity:.35}.mun.out:hover{opacity:.6;stroke:var(--bg)}
+.mun:focus{outline:none}.mun:focus-visible{stroke:var(--acc);stroke-width:3}
+.pt{cursor:pointer;transform-box:fill-box;transform-origin:center;animation:ptin .45s both cubic-bezier(.3,1.5,.5,1)}
+@keyframes ptin{from{transform:scale(0);opacity:0}}
+.pt circle{fill:var(--card);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;transition:fill .2s}
+.pt text{fill:var(--ink);font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pt.on circle,.pt:hover circle{fill:var(--acc);stroke:var(--card);stroke-width:2}
+.pt.on text,.pt:hover text{fill:#fff}
+#map{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:#eef1f8;font:inherit}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:11px}
+.bub{background:none;border:0}.bub span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--s,26px);height:var(--s,26px);border-radius:50%;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--ink);box-shadow:0 1px 4px rgba(20,28,77,.18)}
+.bub.z span{border-color:var(--line);color:var(--mute);font-weight:500;font-size:11px}
+.pin{background:none;border:0}.pin::before{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;border:2px solid var(--c4);box-shadow:0 1px 5px rgba(20,28,77,.25)}
+.pin span{position:relative;display:grid;place-items:center;width:100%;height:100%;font-weight:600;font-size:12px;color:var(--ink)}
+.pin.on::before,.pin:hover::before{background:var(--acc);border-color:#fff}.pin.on span,.pin:hover span{color:#fff}
+.pin-c::before{background:var(--c4);border-color:#fff}.pin-c span{color:#fff}
+.tip{font:inherit;font-size:13px}
+.mapui{position:absolute;left:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.75}
+#back[hidden]{display:none}
+.legend{position:absolute;right:16px;bottom:14px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.legend i{width:18px;height:10px;border-radius:2px;display:inline-block}
+</style>
+<main>
+  <section class="mapw" aria-label="Kaart">
+    <div class="mapui">
+      <button class="chip" id="back" hidden>← <span id="backT"></span></button>
+    </div>
+    <div class="fig"><div id="map" role="region" aria-label="Eesti kaart"></div></div>
+  </section>
+<style>
+aside{display:flex;flex-direction:column;max-height:calc(100vh - 120px);position:sticky;top:0}
+.ph{padding:18px 20px 10px;border-bottom:1px solid var(--line)}
+.ph h2{margin:0;font-size:26px;line-height:1.1;font-weight:600}
+.ph .cnt{color:var(--mute);margin:4px 0 12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.f{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px;font-weight:500}
+.f[aria-pressed=true]{background:var(--c1);border-color:var(--c3)}
+.srch{width:100%;margin-top:10px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.list{overflow:auto;padding:12px 16px 24px;display:grid;gap:10px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;animation:in .45s both cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card h3{margin:0;font-size:17px;line-height:1.25;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin:6px 0 8px;padding:4px 12px 4px 5px;border-radius:999px;background:light-dark(#e2f5e7,#163a26);color:light-dark(#156335,#91e2ad)}
+.badge i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:light-dark(#1f8a4c,#3fb66f);color:#fff;font-style:normal;font-size:12px;font-weight:700}
+.badge.chk{background:light-dark(#fff3df,#3a2a12);color:light-dark(#8a4b00,#f3c27a)}
+.badge.chk i{background:light-dark(#e08a1e,#c98a2e)}
+.kut{font-size:14px;font-weight:500}
+.reg{font-size:13px;color:var(--mute)}
+.reg a{color:inherit}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--c0)}
+.grp{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.grp span{font-size:12.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--c1);color:var(--mute)}
+.tag.l{font-weight:600;letter-spacing:.02em}
+.pl{font-size:14px;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.pl b{font-weight:500}
+.pl a{color:var(--c4);overflow-wrap:anywhere}
+.info{margin:10px 0 2px;padding:12px 14px;border-radius:12px;background:var(--c0);font-size:14px;line-height:1.5;max-height:60vh;overflow:auto}
+.info p{margin:0 0 8px}.info p:last-child{margin:0}.info details{margin:0 0 8px}.info summary{cursor:pointer;color:var(--c4);font-weight:500}
+.info h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.info .src{font-size:13px;color:var(--mute)}.info .src a{color:inherit}
+.info.warn{background:light-dark(#fff1e6,#3a2612);color:light-dark(#6b3410,#f6cfa8)}
+.f.fon{display:inline-flex;align-items:center;gap:6px}.f.fon .n{opacity:.7;font-variant-numeric:tabular-nums}
+.f.fnc[aria-pressed=true]{background:light-dark(#ffe2cc,#5a3517);border-color:light-dark(#f0a868,#a86a35)}
+.badge.nc{background:light-dark(#f1ece7,#2e2a26);color:light-dark(#6b5d50,#d8cbbd)}.badge.nc i{background:light-dark(#a08d7b,#8a7866)}
+.empty{padding:28px 8px;color:var(--mute);text-align:center}
+.card .me{display:inline-block;margin-top:10px;font-size:13px;color:var(--mute)}
+.card .me:hover{color:var(--c4)}
+footer .priv{max-width:72ch}footer .priv h3{margin:0 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
+footer .priv p{margin:0 0 10px;font-size:14px;color:var(--ink)}footer .priv .chip{text-decoration:none;color:var(--ink);font-size:14px}
+footer .src{margin:14px 0 0}
+footer{padding:14px max(4vw,16px);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:900px){main{grid-template-columns:1fr}.mapw{border-right:0;border-bottom:1px solid var(--line)}.fig{min-height:0;height:auto;aspect-ratio:711/468}aside{max-height:none;position:static}.list{overflow:visible}}
+@media(max-width:600px){.legend{display:none}.mapui{position:static;margin-bottom:8px}.ph h2{font-size:22px}}
+</style>
+  <aside aria-live="polite">
+    <div class="ph">
+      <h2 id="ttl"></h2>
+      <p class="cnt" id="cnt"></p>
+      <div class="filters" id="fo" style="margin-bottom:6px"></div>
+      <div class="filters" id="fk"></div>
+      <div class="info" id="info" hidden></div>
+      <div class="filters" id="fl" style="margin-top:6px"></div>
+      <input class="srch" id="q" type="search" autocomplete="off">
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+<style>
+.why{padding:clamp(28px,5vw,56px) max(4vw,16px);border-top:1px solid var(--line);background:var(--c0);min-height:calc(100vh - 260px)}
+.why[hidden],main[hidden]{display:none}
+.why h2{margin:0 0 18px;font-size:30px;font-weight:600;line-height:1.15}
+.why2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;max-width:1100px}
+.why h3{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--c4)}
+.why ul{margin:0;padding-left:18px}.why li{margin:0 0 6px;font-size:15px;line-height:1.5}
+@media(max-width:700px){.why2{grid-template-columns:1fr}}
+</style>
+<section class="why" id="why" hidden></section>
+<footer id="foot"></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<script>
+{
+const T={
+et:{sub:'Kinnitatud kutsega psühholoogid. Vali maakond kaardil.',all:'Kogu Eesti',online:'Online',few:'vähe',many:'palju',load:'Laadin kaarti…',
+ cnt:n=>n===1?'1 spetsialist':n+' spetsialisti',search:'Otsi nime või asutust…',allk:'Kõik kutsed',alll:'Kõik keeled',
+ ok:'Kutse kinnitatud',chk:'Kontrollimisel – nimi registris erineb',reg:'Kutseregister nr',until:'kehtib kuni',addrs:n=>n+' vastuvõtukohta',
+ none:'Siin piirkonnas meie andmetes kinnitatud kutsega spetsialiste veel ei ole.',tryOn:'Vaata online-vastuvõttu',nores:'Filtritele vastavaid spetsialiste ei leitud.',
+ k:{kp:'Kliiniline psühholoog',pn:'Psühholoog-nõustaja',pt:'psühhoterapeut',lp:'lapsepsühholoog',np:'neuropsühholoog',kk:'kohtupsühholoog'},
+ sv:{n:'Nõustamine',t:'Psühhoteraapia'},g:{c:'lapsed',y:'noorukid',f:'pered',p:'paarid',a:'täiskasvanud'},
+ L:{et:'eesti',ru:'vene',en:'inglise',uk:'ukraina'},onl:'Veebis, üle Eesti',
+ foot:'Allikad: Sotsiaalkindlustusamet / Ohvriabi „Vaimse tervise spetsialistid 19.11.2026 seisuga“; kutseregister.ee, kontrollitud 03.12.2026; kaart ja aadressid: Maa-amet (haldusjaotus 01.11.2026, In-ADS 04.12.2026). Kutse puudumine registris ei tähenda halba spetsialisti – kutset saab ka peita. Prototüüp.'},
+ru:{sub:'Психологи с подтверждённой квалификацией (kutse). Выберите уезд на карте.',all:'Вся Эстония',online:'Онлайн',few:'мало',many:'много',load:'Загружаю карту…',
+ cnt:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'специалист':a>=2&&a<=4&&(b<12||b>14)?'специалиста':'специалистов')},search:'Поиск по имени или учреждению…',allk:'Все kutse',alll:'Все языки',
+ ok:'Kutse подтверждён',chk:'На проверке – имя в регистре отличается',reg:'Kutseregister №',until:'действует до',addrs:n=>'мест приёма: '+n,
+ none:'В этом месте в наших данных пока нет специалистов с подтверждённым kutse.',tryOn:'Посмотреть онлайн-приём',nores:'По выбранным фильтрам никого не найдено.',
+ k:{kp:'Клинический психолог',pn:'Психолог-консультант',pt:'психотерапевт',lp:'детский психолог',np:'нейропсихолог',kk:'судебный психолог'},
+ sv:{n:'Консультирование',t:'Психотерапия'},g:{c:'дети',y:'подростки',f:'семьи',p:'пары',a:'взрослые'},
+ L:{et:'эстонский',ru:'русский',en:'английский',uk:'украинский'},onl:'Онлайн, по всей Эстонии',
+ foot:'Источники: Департамент социального страхования / Ohvriabi «Vaimse tervise spetsialistid 19.11.2026 seisuga»; kutseregister.ee, проверено 03.12.2026; карта и адреса: Maa-amet (административное деление 01.11.2026, In-ADS 04.12.2026). Отсутствие kutse в регистре не означает плохого специалиста – сертификат можно скрыть. Прототип.'},
+en:{sub:'Psychologists with a verified professional qualification. Pick a county on the map.',all:'All Estonia',online:'Online',few:'few',many:'many',load:'Loading map…',
+ cnt:n=>n===1?'1 specialist':n+' specialists',search:'Search name or practice…',allk:'All qualifications',alll:'All languages',
+ ok:'Qualification verified',chk:'Under review – name differs in register',reg:'Register no.',until:'valid until',addrs:n=>n+' locations',
+ none:'Our data has no specialists with a verified qualification here yet.',tryOn:'See online sessions',nores:'Nobody matches these filters.',
+ k:{kp:'Clinical psychologist',pn:'Counselling psychologist',pt:'psychotherapist',lp:'child psychologist',np:'neuropsychologist',kk:'forensic psychologist'},
+ sv:{n:'Counselling',t:'Psychotherapy'},g:{c:'children',y:'teens',f:'families',p:'couples',a:'adults'},
+ L:{et:'Estonian',ru:'Russian',en:'English',uk:'Ukrainian'},onl:'Online, anywhere in Estonia',
+ foot:'Sources: Social Insurance Board / Ohvriabi “Vaimse tervise spetsialistid 19.11.2026 seisuga”; kutseregister.ee, checked 03.12.2026; map and addresses: Estonian Land Board (administrative units 01.11.2026, In-ADS 04.12.2026). No qualification in the register does not mean a poor specialist – holders can hide it. Prototype.'}};
+const INFO={"et": {"kp": {"p": ["Kliinilise psühholoogi töö on psüühilise distressi, psüühika- ja käitumishäirete ning riskikäitumise hindamine, leevendamine, ravimine ja ennetamine. Kliiniline psühholoog teeb psühholoogilist diagnostikat, hindab isiksuseomadusi ja psüühilisi protsesse ning pakub toetavat psühhoteraapiat ja nõustamist, sealhulgas kehaliste ja psüühiliste haiguste korral. Ta teeb koostööd teiste erialade spetsialistidega ja lähtub oma töös iga inimese eripärast. Kliiniline psühholoog võib olla spetsialiseerunud lapsepsühholoogiale, psühhoteraapiale, kohtu- ja korrektsioonipsühholoogiale või neuropsühholoogiale.", "Kutse saamiseks on kliinilisel psühholoogil psühholoogia magistrikraad, ta on läbinud kliinilise psühholoogi juhendamisel 12-kuulise kutseaasta mahuga 75 EAP (1950 akadeemilist tundi) ning läbinud kutsekomisjoni hindamise (kutseeksami)."], "src": [["Kutsekoda, kutsestandard „Kliiniline psühholoog, tase 7“ (lühendatud)", "https://kutsekoda.ee/"], ["Tartu Ülikool, „Psühholoogi kutseaasta“", "https://psuhholoogia.ut.ee/et/sisu/psuhholoogi-kutseaasta"]]}, "pn": {"p": ["Psühholoog-nõustaja töö on vaimse tervise probleemide tekke ja süvenemise ennetamine ning psühholoogilise heaolu ja eneseteostuse toetamine. Psühholoog-nõustaja keskendub nii emotsionaalsetele, isiksuslikele, arengulistele, sotsiaalsetele, tervisega seotud kui ametialastele ja hariduslikele teemadele. Psühholoog-nõustaja tegeleb klientidega erinevatest sihtrühmadest, nii indiviidide, perede kui gruppidega. Psühholoog-nõustaja pöörab võrdselt tähelepanu nii normaalse arengu printsiipidele kui probleemipõhistele teooriatele ja mudelitele.", "Kutse saamiseks on psühholoog-nõustajal psühholoogia magistrikraad, ta on läbinud juhendamisel 12-kuulise kutseaasta mahuga 60 EAP (1560 tundi), sh vähemalt 50 tundi supervisiooni, või tal on sellele vastav töökogemus, ning ta on läbinud kutsekomisjoni hindamise (kutseeksami)."], "src": [["Kutsekoda, kutsestandard „Psühholoog-nõustaja, tase 7“", "https://kutsekoda.ee/"], ["Tartu Ülikool, „Psühholoogi kutseaasta“", "https://psuhholoogia.ut.ee/et/sisu/psuhholoogi-kutseaasta"]]}, "nc": {"h": "Kes on psühholoog?", "p": ["Psühholoog on erialase väljaõppega spetsialist, kellel on riiklikult tunnustatud õppekava alusel omandatud magistri- või doktorikraad psühholoogias. Psühholoog kasutab oma teadmisi ja oskusi professionaalses praktikas – näiteks nõustamisel, hindamisel, arendustöös või teadusuuringutes –, et toetada inimeste psüühilist heaolu ja toimetulekut.", "Pärast õpingute lõpetamist on psühholoogil valmisolek töötada juhendamisel. Iseseisvaks tööks tuleb koguda vähemalt 1500 tundi juhendatud töökogemust kindlas spetsialiseerumisvaldkonnas.", "See on psühholoogide kutseliidu seisukoht. Riiklikku kutsestandardit, mis määratleks, kes on „psühholoog“, ei ole – nimetus ei ole kaitstud ja selle kasutamist ei saa sanktsioneerida.", "Nende spetsialistide nime järgi ei leidnud me kutseregistrist kehtivat kliinilise psühholoogi ega psühholoog-nõustaja kutset (kontroll 03.12.2026). Kutsetunnistus võib olla ka registris peidetud või olla neil mõnel teisel erialal."], "b": "Küsi alati spetsialistilt tema hariduse ja juhendatud praktika kohta.", "src": [["Eesti Psühholoogide Liit, „Kliendile“", "https://www.epl.org.ee/wb/pages/kliendile.php"]]}}, "ru": {"kp": {"p": ["Работа клинического психолога — оценка, облегчение, лечение и профилактика психического дистресса, психических и поведенческих расстройств и рискованного поведения. Клинический психолог проводит психологическую диагностику, оценивает личностные особенности и психические процессы, предлагает поддерживающую психотерапию и консультирование, в том числе при телесных и психических заболеваниях. Он сотрудничает со специалистами других областей и учитывает особенности каждого человека. Клинический психолог может специализироваться на детской психологии, психотерапии, судебной и коррекционной психологии или нейропсихологии.", "Чтобы получить kutse, клинический психолог должен иметь магистерскую степень по психологии, пройти под руководством клинического психолога 12-месячный профессиональный год (kutseaasta) объёмом 75 EAP (1950 академических часов) и пройти оценку профессиональной комиссии (профессиональный экзамен)."], "src": [["Kutsekoda, профессиональный стандарт «Kliiniline psühholoog, tase 7» (сокращённый перевод)", "https://kutsekoda.ee/"], ["Тартуский университет, «Psühholoogi kutseaasta»", "https://psuhholoogia.ut.ee/et/sisu/psuhholoogi-kutseaasta"]]}, "pn": {"p": ["Работа психолога-консультанта — предотвращение возникновения и усугубления проблем психического здоровья, поддержка психологического благополучия и самореализации. Психолог-консультант работает с эмоциональными, личностными, возрастными, социальными, связанными со здоровьем, профессиональными и учебными темами. Он работает с клиентами из разных целевых групп: с отдельными людьми, семьями и группами, и в равной мере опирается на принципы нормального развития и на теории и модели, ориентированные на проблему.", "Чтобы получить kutse, психолог-консультант должен иметь магистерскую степень по психологии, пройти под руководством 12-месячный профессиональный год (kutseaasta) объёмом 60 EAP (1560 часов), в том числе не менее 50 часов супервизии, или иметь соответствующий опыт работы, и пройти оценку профессиональной комиссии (профессиональный экзамен)."], "src": [["Kutsekoda, профессиональный стандарт «Psühholoog-nõustaja, tase 7» (перевод)", "https://kutsekoda.ee/"], ["Тартуский университет, «Psühholoogi kutseaasta»", "https://psuhholoogia.ut.ee/et/sisu/psuhholoogi-kutseaasta"]]}, "nc": {"h": "Кто такой психолог?", "p": ["Психолог — специалист с профессиональной подготовкой, получивший магистерскую или докторскую степень по психологии по государственно признанной учебной программе. Психолог применяет свои знания и навыки на практике — например, в консультировании, оценке, развивающей работе или исследованиях, — чтобы поддерживать психическое благополучие людей и их способность справляться с жизнью.", "После окончания учёбы психолог готов работать под руководством. Для самостоятельной работы нужно накопить не менее 1500 часов опыта работы под руководством в конкретной области специализации.", "Это позиция профессионального союза психологов. Государственного профессионального стандарта, который определял бы, кто такой «психолог», нет — звание не защищено, и за его использование нельзя наказать.", "По имени этих специалистов мы не нашли в kutseregister действующего kutse клинического психолога или психолога-консультанта (проверка 03.12.2026). Сертификат также может быть скрыт в регистре или относиться к другой специальности."], "b": "Обязательно спрашивайте специалиста о его образовании и практике под руководством.", "src": [["Союз психологов Эстонии (EPL), «Kliendile» (перевод)", "https://www.epl.org.ee/wb/pages/kliendile.php"]]}}, "en": {"kp": {"p": ["A clinical psychologist assesses, relieves, treats and prevents psychological distress, mental and behavioural disorders and risk behaviour. They carry out psychological diagnostics, assess personality traits and mental processes, and offer supportive psychotherapy and counselling, including for people with physical or mental illness. They work together with other professionals and tailor their work to each person. A clinical psychologist may specialise in child psychology, psychotherapy, forensic and correctional psychology, or neuropsychology.", "To be certified, a clinical psychologist needs a master’s degree in psychology, a 12-month professional year (kutseaasta) of 75 ECTS (1,950 academic hours) supervised by a clinical psychologist, and a pass in the professional committee’s assessment (professional exam)."], "src": [["Kutsekoda, occupational standard “Kliiniline psühholoog, tase 7” (shortened translation)", "https://kutsekoda.ee/"], ["University of Tartu, “Psühholoogi kutseaasta”", "https://psuhholoogia.ut.ee/et/sisu/psuhholoogi-kutseaasta"]]}, "pn": {"p": ["A counselling psychologist works to prevent mental health problems from arising or getting worse, and supports psychological well-being and self-realisation. They work with emotional, personal, developmental, social, health-related, occupational and educational topics, with individuals, families and groups from different target groups, giving equal weight to principles of normal development and to problem-focused theories and models.", "To be certified, a counselling psychologist needs a master’s degree in psychology, a supervised 12-month professional year (kutseaasta) of 60 ECTS (1,560 hours), including at least 50 hours of supervision, or equivalent work experience, and a pass in the professional committee’s assessment (professional exam)."], "src": [["Kutsekoda, occupational standard “Psühholoog-nõustaja, tase 7” (translated)", "https://kutsekoda.ee/"], ["University of Tartu, “Psühholoogi kutseaasta”", "https://psuhholoogia.ut.ee/et/sisu/psuhholoogi-kutseaasta"]]}, "nc": {"h": "Who is a psychologist?", "p": ["A psychologist is a trained specialist with a master’s or doctoral degree in psychology from a state-recognised programme. Psychologists use their knowledge and skills in professional practice – for example counselling, assessment, development work or research – to support people’s mental well-being and coping.", "After graduating, a psychologist is ready to work under supervision. To work independently, they need at least 1,500 hours of supervised work experience in a specific field.", "This is the position of the professional union of psychologists. There is no state occupational standard defining who a “psychologist” is – the title is not protected and its use cannot be sanctioned.", "We found no valid clinical psychologist or counselling psychologist qualification in the professional register under these specialists’ names (checked 03.12.2026). A certificate may also be hidden in the register or belong to another field."], "b": "Always ask the specialist about their education and supervised practice.", "src": [["Estonian Union of Psychologists (EPL), “Kliendile” (translated)", "https://www.epl.org.ee/wb/pages/kliendile.php"]]}}};
+const SRC={"et": {"kp": "Allikas: Kutsekoda, kutsestandard „Kliiniline psühholoog, tase 7“ (lühendatud)", "pn": "Allikas: Kutsekoda, kutsestandard „Psühholoog-nõustaja, tase 7“", "more": "Loe edasi", "nck": "Kutse kinnitamata", "ncb": "Kutse kinnitamata", "self": "Enda märgitud"}, "ru": {"kp": "Источник: Kutsekoda, профессиональный стандарт «Kliiniline psühholoog, tase 7» (сокращённый перевод)", "pn": "Источник: Kutsekoda, профессиональный стандарт «Psühholoog-nõustaja, tase 7» (перевод)", "more": "Читать дальше", "nck": "Kutse не подтверждён", "ncb": "Kutse не подтверждён", "self": "Указано самим"}, "en": {"kp": "Source: Kutsekoda, occupational standard “Kliiniline psühholoog, tase 7” (shortened translation)", "pn": "Source: Kutsekoda, occupational standard “Psühholoog-nõustaja, tase 7” (translated)", "more": "Read more", "nck": "Qualification not verified", "ncb": "Qualification not verified", "self": "Self-reported"}};
+const site=w=>{if(!w)return'';let u=String(w).trim().split(/\s+ja\s+|\s+/)[0];if(!/\./.test(u))return'';if(!/^https?:\/\//i.test(u))u='https://'+u;
+  let lab;try{const U=new URL(u);lab=U.hostname.replace(/^www\./,'');if(lab==='facebook.com')lab='Facebook'}catch(e){return''}
+  return `<br><a href="${esc(u)}" target="_blank" rel="noopener">${esc(lab)} ↗</a>`};
+const FORM="https://forms.gle/gyCiKyxbvAquMMFS9";
+const PRIV={"et": {"me": "See olen mina — muuda või eemalda andmeid", "add": "Ei leia ennast? Lisa end kaardile", "h": "Andmekaitse", "p": "Kaardi andmed pärinevad avalikest allikatest: Sotsiaalkindlustusameti / Ohvriabi vaimse tervise spetsialistide nimekiri (19.11.2026) ja kutseregister (kontroll 03.12.2026). Avaldame ainult tööalaseid andmeid: nimi, kutse, asutus, vastuvõtukoht, keeled, teenused, asutuse veebileht ja e-post. Telefoninumbreid me ei avalda. Kui soovite oma andmeid parandada, lisada või eemaldada, täitke vorm – muudatused teeme käsitsi pärast kontrolli. Vastame 7 tööpäeva jooksul, hiljemalt ühe kuu jooksul.", "q": "Küsimused", "btn": "Ava vorm", "top": "Ei leia ennast või andmed on valed?"}, "ru": {"me": "Это я — изменить или удалить данные", "add": "Не нашли себя? Добавьте себя на карту", "h": "Защита данных", "p": "Данные карты взяты из открытых источников: список специалистов по психическому здоровью Департамента социального страхования / Ohvriabi (19.11.2026) и kutseregister (проверка 03.12.2026). Мы публикуем только рабочие данные: имя, kutse, учреждение, место приёма, языки, услуги, сайт учреждения и e-mail. Номера телефонов не публикуем. Чтобы исправить, добавить или удалить свои данные, заполните форму — изменения вносятся вручную после проверки. Отвечаем в течение 7 рабочих дней, не позднее одного месяца.", "q": "Вопросы", "btn": "Открыть форму", "top": "Не нашли себя или данные неверны?"}, "en": {"me": "This is me — edit or remove my details", "add": "Can’t find yourself? Add yourself to the map", "h": "Data protection", "p": "The map uses public sources: the Social Insurance Board / Ohvriabi list of mental health specialists (19.11.2026) and the professional register (checked 03.12.2026). We publish work-related details only: name, qualification, practice, location, languages, services, practice website and email. We do not publish phone numbers. To correct, add or remove your details, fill in the form – changes are made manually after checking. We reply within 7 working days, at the latest within one month.", "q": "Questions", "btn": "Open the form", "top": "Can’t find yourself or is something wrong?"}};
+const WHY={"et": {"h": "Radari eesmärk", "ph": "Probleem", "sh": "Mida Radar teeb", "p": ["Kuigi Eesti Psühholoogide Liit määratleb psühholoogi kui psühholoogia magistri- või doktorikraadiga spetsialisti, ei ole „psühholoog“ Eestis kaitstud nimetus – abi otsijal on raske aru saada, kellel on päriselt kvalifikatsioon.", "Info on killustatud: spetsialistide andmed, kutse kinnitus ja kontaktid on eri kohtades ning abi otsija peab need ise kokku panema.", "Raske on leida spetsialisti oma maakonnas ja oma keeles – eriti väljaspool Tallinna ja Tartut."], "s": ["Võtab aluseks avalikult kättesaadavad andmed: Sotsiaalkindlustusameti / Ohvriabi spetsialistide nimekirja, mida täiendame kutseregistri otsinguga.", "Koondab andmed ühtsele platvormile, kus otsimine on mugav ja intuitiivne.", "Näitab, kas kutse on registris kinnitatud – koos tunnistuse numbri, lingi ja kehtivusajaga.", "Aitab otsida maakonna, keele, kutse ja online-vastuvõtu järgi ning selgitab, mida kutsed tähendavad.", "Spetsialist saab oma andmeid ise parandada, lisada või eemaldada."]}, "ru": {"h": "Цель радара", "ph": "Проблема", "sh": "Что делает Radar", "p": ["Хотя Союз психологов Эстонии определяет психолога как специалиста с магистерской или докторской степенью по психологии, «психолог» в Эстонии — не защищённое звание: человеку, который ищет помощь, трудно понять, у кого действительно есть квалификация.", "Информация разрознена: данные о специалистах, подтверждение квалификации и контакты находятся в разных местах, и человеку приходится сводить их самому.", "Трудно найти специалиста в своём уезде и на своём языке — особенно за пределами Таллинна и Тарту."], "s": ["Берёт за основу открытые общедоступные данные: список специалистов Департамента социального страхования / Ohvriabi, дополненный поиском по kutseregister.", "Сводит данные в единую платформу, удобную и интуитивную для поиска.", "Показывает, подтверждён ли kutse в регистре, — с номером сертификата, ссылкой и сроком действия.", "Помогает искать по уезду, языку, kutse и онлайн-приёму и объясняет, что означают разные kutse.", "Специалист может сам исправить, добавить или удалить свои данные."]}, "en": {"h": "The purpose of Radar", "ph": "The problem", "sh": "What Radar does", "p": ["Although the Estonian Union of Psychologists defines a psychologist as a specialist with a master’s or doctoral degree in psychology, “psychologist” is not a protected title in Estonia – people looking for help struggle to tell who is actually qualified.", "Information is fragmented: details about specialists, proof of qualification and contacts sit in different places, and people have to piece them together themselves.", "It is hard to find a specialist in your own county and language – especially outside Tallinn and Tartu."], "s": ["Builds on openly available data: the Social Insurance Board / Ohvriabi list of specialists, supplemented with searches in the professional register.", "Brings the data together in one platform that is easy and intuitive to search.", "Shows whether a qualification is verified in the register – with certificate number, link and expiry date.", "Lets you search by county, language, qualification and online sessions, and explains what each qualification means.", "Specialists can correct, add or remove their own details."]}};
+const TABS={"et": ["Kaart", "Radari eesmärk"], "ru": ["Карта", "Цель радара"], "en": ["Map", "Purpose"]};
+const CN={ru:{'Harju maakond':'Харьюмаа','Hiiu maakond':'Хийумаа','Ida-Viru maakond':'Ида-Вирумаа','Järva maakond':'Ярвамаа','Jõgeva maakond':'Йыгевамаа','Lääne maakond':'Ляэнемаа','Lääne-Viru maakond':'Ляэне-Вирумаа','Pärnu maakond':'Пярнумаа','Põlva maakond':'Пылвамаа','Rapla maakond':'Рапламаа','Saare maakond':'Сааремаа','Tartu maakond':'Тартумаа','Valga maakond':'Валгамаа','Viljandi maakond':'Вильяндимаа','Võru maakond':'Вырумаа'}};
+let st={lang:'et',m:null,o:null,ps:null,k:'',l:'',q:''};
+try{const s=localStorage.getItem('radar-lang');if(T[s])st.lang=s}catch(e){}
+const cname=m=>m==='online'?T[st.lang].online:st.lang==='ru'?CN.ru[m]||m:st.lang==='en'?m.replace(' maakond',' County'):m;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const match=p=>(st.k==='nc'?p.nc:!p.nc&&(!st.k||p.k.includes(st.k)))&&(!st.l||p.l.includes(st.l))&&(!st.q||(p.n+' '+p.pl.map(x=>x.o).join(' ')).toLowerCase().includes(st.q));
+const inScope=x=>st.ps?st.ps.has(x.pt):st.o?x.ov===st.o:st.m?x.m===st.m:true;
+const people=()=>D.people.filter(p=>match(p)&&p.pl.some(inScope));
+// ---------- Leaflet map ----------
+const COL=['#e8ecfb','#c5cff8','#8c9ef2','#5570ec','#2343e6'];
+let D,G,map,cLayer,mLayer,pLayer,bubLayer,cPoly={},mPoly={},bubs={};
+const EST=[[57.45,21.65],[59.8,28.3]];
+const isTouch=matchMedia('(pointer:coarse)').matches;
+function bucket(n){return n===0?0:n<3?1:n<10?2:n<40?3:4}
+function countBy(f){const c={};D.people.filter(match).forEach(p=>new Set(p.pl.map(f).filter(Boolean)).forEach(m=>c[m]=(c[m]||0)+1));return c}
+function initMap(){
+  map=L.map('map',{zoomSnap:.25,minZoom:6,maxZoom:18,scrollWheelZoom:false,dragging:!isTouch,tap:false,maxBounds:[[56.5,20],[60.6,30]],attributionControl:true});
+  L.tileLayer('https://tiles.maaamet.ee/tm/tms/1.0.0/hallkaart@GMC/{z}/{x}/{y}.png',{tms:true,maxZoom:18,
+    attribution:'Aluskaart, piirid ja aadressid: <a href="https://geoportaal.maaamet.ee/opendata-licence" target="_blank" rel="noopener">Maa- ja Ruumiamet</a> 2026'}).addTo(map);
+  map.fitBounds(EST,{padding:[8,8]});
+  cLayer=L.layerGroup().addTo(map);mLayer=L.layerGroup();bubLayer=L.layerGroup().addTo(map);
+  pLayer=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:38,spiderfyOnMaxZoom:true,
+    iconCreateFunction:cl=>{const n=cl.getAllChildMarkers().reduce((s,m)=>s+m.options.n,0);return L.divIcon({html:`<span>${n}</span>`,className:'pin pin-c',iconSize:[34+Math.min(16,Math.sqrt(n)*3),34+Math.min(16,Math.sqrt(n)*3)]})}});
+  G.mk.forEach(c=>{
+    const p=L.polygon(c.r,{color:'#ffffff',weight:1.2,fillOpacity:.62,fillColor:COL[0]});
+    p.on('click',()=>pickCounty(c.name));
+    p.on('mouseover',()=>{if(!st.m)p.setStyle({weight:2.4,color:'#141c4d'})});p.on('mouseout',()=>p.setStyle({weight:1.2,color:'#ffffff'}));
+    p.addTo(cLayer);cPoly[c.name]=p;
+    bubs[c.name]=L.marker(c.c,{interactive:false,keyboard:false,icon:L.divIcon({className:'bub',html:'<span></span>',iconSize:[30,30]})}).addTo(bubLayer);
+  });
+  G.ov.forEach(o=>{
+    const p=L.polygon(o.r,{color:'#ffffff',weight:1,fillOpacity:.5,fillColor:COL[0]});
+    p.bindTooltip('',{sticky:true,direction:'top',className:'tip'});
+    p.on('click',()=>{if(o.mk!==st.m){pickCounty(o.mk);return}pickMuni(o)});
+    p.on('mouseover',()=>p.setStyle({weight:2,color:'#141c4d'}));p.on('mouseout',()=>p.setStyle({weight:o.name===st.o?2.4:1,color:o.name===st.o?'#141c4d':'#ffffff'}));
+    mPoly[o.name]={p,o};
+  });
+  new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+}
+function paintMap(){
+  if(!map)return;
+  const t=T[st.lang],c=countBy(x=>x.m);
+  G.mk.forEach(g=>{const n=c[g.name]||0;cPoly[g.name].setStyle({fillColor:COL[bucket(n)],fillOpacity:st.m==='online'?.25:.62});
+    const el=bubs[g.name].getElement();if(el){el.firstChild.textContent=n;el.classList.toggle('z',!n);el.style.setProperty('--s',(n?26+Math.sqrt(n)*3.2:20)+'px')}});
+  bubLayer.getPane().style.display='';
+  if(st.m&&st.m!=='online'){const co=countBy(x=>x.ov);
+    Object.values(mPoly).forEach(({p,o})=>{const n=co[o.name]||0,inC=o.mk===st.m,on=o.name===st.o;
+      p.setStyle({fillColor:inC?COL[bucket(n)]:'#dfe3ef',fillOpacity:inC?(st.o&&!on?.25:.5):.12,weight:on?2.4:1,color:on?'#141c4d':'#ffffff'});
+      p.setTooltipContent(esc(o.name)+' · '+esc(t.cnt(n)))})}
+}
+function drawPoints(){
+  if(!map)return;pLayer.clearLayers();
+  if(!st.m||st.m==='online')return;
+  const cnt={};
+  D.people.filter(match).forEach(p=>new Set(p.pl.filter(x=>x.pt!=null&&x.m===st.m).map(x=>x.pt)).forEach(i=>cnt[i]=(cnt[i]||0)+1));
+  Object.entries(cnt).forEach(([i,n])=>{const q=D.places[i],sel=st.ps&&st.ps.has(+i);
+    const m=L.marker([q.lat,q.lon],{n,icon:L.divIcon({html:n>1?`<span>${n}</span>`:'',className:'pin'+(sel?' on':''),iconSize:n>1?[28,28]:[16,16]})});
+    m.on('click',()=>{st.ps=new Set([+i]);setBack();render();drawPoints()});
+    pLayer.addLayer(m)});
+}
+function setLayers(){
+  const z=st.m&&st.m!=='online';
+  if(z){map.removeLayer(cLayer);map.removeLayer(bubLayer);if(!map.hasLayer(mLayer)){Object.values(mPoly).forEach(({p})=>p.addTo(mLayer));mLayer.addTo(map)}if(!map.hasLayer(pLayer))pLayer.addTo(map)}
+  else{map.removeLayer(mLayer);map.removeLayer(pLayer);if(!map.hasLayer(cLayer))cLayer.addTo(map);if(st.m!=='online'&&!map.hasLayer(bubLayer))bubLayer.addTo(map);if(st.m==='online')map.removeLayer(bubLayer)}
+  if(z){map.scrollWheelZoom.enable();map.dragging.enable()}else{map.scrollWheelZoom.disable();if(isTouch)map.dragging.disable()}
+}
+function setBack(){const b=$('back'),t=T[st.lang];b.hidden=!st.m;$('backT').textContent=st.ps?(st.o||cname(st.m)):st.o?cname(st.m):t.all}
+function pickCounty(name){
+  st.m=name;st.o=null;st.ps=null;setLayers();
+  const g=G.mk.find(g=>g.name===name);map.flyToBounds(g.bb,{padding:[24,24],duration:.7});
+  setBack();render();drawPoints();
+}
+function pickMuni(o){
+  if(st.o===o.name&&!st.ps){pickCounty(st.m);return}
+  st.o=o.name;st.ps=null;map.flyToBounds(o.bb,{padding:[20,20],duration:.6,maxZoom:14});setBack();render();drawPoints();
+}
+function reset(){st.m=null;st.o=null;st.ps=null;setLayers();map.flyToBounds(EST,{padding:[8,8],duration:.6});setBack();render();drawPoints()}
+function back(){if(st.ps){st.ps=null;setBack();render();drawPoints()}else if(st.o){pickCounty(st.m)}else reset()}
+function setOnline(){if(st.m==='online'){reset();return}st.m='online';st.o=null;st.ps=null;setLayers();map.flyToBounds(EST,{padding:[8,8],duration:.6});setBack();render();drawPoints()}
+
+function card(p,i){
+  const t=T[st.lang];
+  const main=p.k.includes('kp')?['kp']:[];if(p.k.includes('pn'))main.push('pn');
+  const spec=p.k.filter(k=>!['kp','pn'].includes(k)).map(k=>t.k[k]);
+  const pls=p.pl.filter(x=>!st.m||inScope(x));
+  return `<article class="card" style="animation-delay:${Math.min(i,12)*45}ms">
+  <h3>${esc(p.n)}</h3>
+  ${p.nc?`<div class="badge nc"><i aria-hidden="true">!</i>${esc(SRC[st.lang].ncb)}</div>${p.ks&&!['puudub','.'].includes(p.ks)?`<div class="reg">${esc(SRC[st.lang].self)}: ${esc(p.ks)}</div>`:''}`:`<div class="badge ${p.chk?'chk':''}"><i aria-hidden="true">${p.chk?'?':'✓'}</i>${p.chk?t.chk:t.ok}</div>`}
+  ${p.nc?'':`<div class="kut">${main.map(k=>esc(t.k[k])).join(' · ')}${spec.length?' <span class="reg">+ '+esc(spec.join(', '))+'</span>':''}</div>`}
+  <div class="reg">${p.nc?'':p.lk?`<a href="${esc(p.lk)}" target="_blank" rel="noopener">${t.reg} ${esc(p.nr.split(';')[0])}</a>`:esc(p.nr)}${p.u?' · '+t.until+' '+esc(p.u):''}</div>
+  <div class="tags">${p.sv.map(s=>`<span class="tag">${esc(t.sv[s])}</span>`).join('')}${p.l.map(l=>`<span class="tag l" title="${esc(t.L[l]||l)}">${esc(l==='uk'?'UA':l.toUpperCase())}</span>`).join('')}</div>
+  ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}
+  ${pls.map(x=>`<div class="pl"><b>${esc(x.o||'')}</b><br>${x.m==='online'?esc(t.onl):esc([x.a,x.c].filter(Boolean).join(', '))}${!st.m&&x.m!=='online'?' · '+esc(cname(x.m)):''}
+   ${site(x.w)}${x.e?`<br>✉ <a href="mailto:${esc(x.e)}">${esc(x.e)}</a>`:''}</div>`).join('')}
+  </article>`;
+}
+function render(){
+  const t=T[st.lang];
+  document.documentElement.lang=st.lang;
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+  $('sub').textContent=t.sub;$('tabK').textContent=TABS[st.lang][0];$('tabM').textContent=TABS[st.lang][1];{const W=WHY[st.lang];$('why').innerHTML=`<h2>${esc(W.h)}</h2><div class="why2"><div><h3>${esc(W.ph)}</h3><ul>${W.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>${esc(W.sh)}</h3><ul>${W.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`}$('topf').textContent=PRIV[st.lang].top+' ↗';$('topf').href=FORM;{const P=PRIV[st.lang];$('foot').innerHTML=`<div class="priv"><h3>${esc(P.h)}</h3><p>${esc(P.p)}</p><p><a class="chip" href="${FORM}" target="_blank" rel="noopener">${esc(P.add)} · ${esc(P.btn)} ↗</a></p><p>${esc(P.q)}: antonkislitson@gmail.com</p></div><p class="src">${esc(t.foot)}</p>`}$('q').placeholder=t.search;
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
+  const fk=[['',t.allk],['kp',t.k.kp],['pn',t.k.pn],['nc',SRC[st.lang].nck]],fl=[['',t.alll],['et','ET'],['ru','RU'],['en','EN'],['uk','UA']];
+  $('fk').innerHTML=fk.map(([v,l])=>`<button class="f${v==='nc'?' fnc':''}" data-k="${v}" aria-pressed="${st.k===v}">${esc(l)}</button>`).join('');
+  const onN=D?D.people.filter(p=>match(p)&&p.pl.some(x=>x.m==='online')).length:0;
+  $('fo').innerHTML=`<button class="f fon" data-on="1" aria-pressed="${st.m==='online'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>${esc(t.online)} <span class="n">${onN}</span></button>`;
+  const inf=INFO[st.lang][st.k];
+  $('info').hidden=!inf;$('info').className='info'+(st.k==='nc'?' warn':'');
+  if(inf)$('info').innerHTML=`${inf.h?`<h4>${esc(inf.h)}</h4>`:''}${inf.p.map(x=>`<p>${esc(x)}</p>`).join('')}${inf.b?`<p><b>${esc(inf.b)}</b></p>`:''}<p class="src">${inf.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</p>`;
+  $('fl').innerHTML=fl.map(([v,l])=>`<button class="f" data-lf="${v}" aria-pressed="${st.l===v}" ${v?`title="${esc(t.L[v])}"`:''}>${esc(l)}</button>`).join('');
+  if(!D)return;
+  setBack();
+  const list=people();
+  let ttl=t.all;
+  if(st.ps){const x=D.people.flatMap(p=>p.pl).find(x=>st.ps.has(x.pt));ttl=x?[x.a,x.c].filter(Boolean).join(', '):'';if(st.ps.size>1)ttl=t.addrs(st.ps.size)}
+  else if(st.o)ttl=st.o;else if(st.m)ttl=cname(st.m);
+  $('ttl').textContent=ttl;
+  $('cnt').textContent=(st.o&&!st.ps?cname(st.m)+' · ':'')+t.cnt(list.length);
+  const L=$('list');
+  if(list.length)L.innerHTML=list.map(card).join('');
+  else{const anyAt=st.m&&D.people.some(p=>p.pl.some(inScope));
+    L.innerHTML=`<div class="empty">${esc(anyAt?t.nores:t.none)}<br><br><a href="${FORM}" target="_blank" rel="noopener">${esc(PRIV[st.lang].add)} ↗</a>${!anyAt&&st.m!=='online'?`<br><br><button class="chip" id="goOn">${esc(t.tryOn)}</button>`:''}</div>`;
+    const g=$('goOn');if(g)g.onclick=setOnline}
+  paintMap();
+}
+function init(data,geo){D=data;G=geo;initMap();render();setBack();}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lang=b.dataset.l;try{localStorage.setItem('radar-lang',st.lang)}catch(x){}render()});
+$('fk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){st.k=st.k===b.dataset.k&&b.dataset.k?'':b.dataset.k;render();drawPoints()}});
+$('fl').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b){st.l=b.dataset.lf;render();drawPoints()}});
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render();drawPoints()});
+$('back').addEventListener('click',back);
+function showView(){const m=location.hash==='#miks';document.querySelector('main').hidden=m;$('why').hidden=!m;
+  $('tabK').setAttribute('aria-selected',!m);$('tabM').setAttribute('aria-selected',m);if(!m&&map)requestAnimationFrame(()=>map.invalidateSize())}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+  if(b.dataset.v==='miks'){if(location.hash!=='#miks')location.hash='miks';else showView()}else{history.replaceState(null,'',location.pathname+location.search);showView()}window.scrollTo(0,0)});
+window.addEventListener('hashchange',showView);showView();
+$('fo').addEventListener('click',e=>{if(e.target.closest('[data-on]'))setOnline()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.m)back()});
+render();
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('geo.json').then(r=>r.json())]).then(([d,g])=>init(d,g)).catch(e=>{console.error(e);$('list').innerHTML='<div class="empty">Andmed ei laadinud. Proovi lehte uuesti avada.</div>'});
+}
+</script>
+</body>
+</html>
