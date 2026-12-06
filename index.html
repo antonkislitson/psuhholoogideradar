@@ -35,7 +35,7 @@ button,input{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:16px max(4vw,16px) 12px;border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:.3em}h1 .logo{width:.9em;height:.9em;flex:none}
 .sub{margin:6px 0 0;color:var(--ink);font-weight:500;max-width:60ch}.slog{margin:2px 0 0;color:var(--mute);font-size:14.5px;font-style:italic}
-.topf{display:inline-block;margin-top:8px;font-size:14px;font-weight:500;color:var(--c4)}
+.mapsub{margin:0 0 10px;font-size:22px;font-weight:600;color:var(--ink)}.topf{display:inline-block;margin-top:10px;font-size:14px;font-weight:500;color:var(--c4)}
 .hctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hctl .hsrch{width:250px;flex:none;margin:0!important;height:44px;border-radius:999px!important;padding:0 18px!important}
 
 .tabs{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
@@ -49,7 +49,7 @@ h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;lett
 @media(max-width:600px){header .hctl .hsrch{width:100%;order:3}.hctl{gap:6px;flex-wrap:wrap;justify-content:flex-start}.tabs{max-width:100%;overflow-x:auto}.tabs button{padding:0 9px;font-size:13.5px;white-space:nowrap}.lang button{min-width:34px!important;font-size:13.5px}}
 </style>
 <header>
-  <div><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2343e6"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>Psühholoogide Radar</h1><p class="sub" id="sub"></p><p class="slog" id="slog"></p><a class="topf" id="topf" target="_blank" rel="noopener"></a></div>
+  <div><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2343e6"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>Psühholoogide Radar</h1></div>
   <div class="hctl"><input class="srch hsrch" id="q" type="search" autocomplete="off"><nav class="tabs" role="tablist"><button role="tab" data-v="kaart" id="tabK"></button><button role="tab" data-v="miks" id="tabM"></button><button role="tab" data-v="andmekaitse" id="tabA"></button><button role="tab" data-v="kontakt" id="tabC"></button></nav>
   <div class="lang" role="group" aria-label="Keel / Язык / Language">
     <button data-l="et">ET</button><button data-l="ru">RU</button><button data-l="en">EN</button>
@@ -57,7 +57,7 @@ h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;lett
 </header>
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0;min-height:calc(100vh - 120px)}
-.mapw{position:relative;border-right:1px solid var(--line);padding:16px}
+.mapw{position:relative;border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column}.mapw .fig{flex:1}
 .fig{position:relative;height:100%;min-height:420px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 svg.pan{touch-action:none;cursor:grab}svg.pan.drag{cursor:grabbing}svg.drag *{cursor:grabbing!important}
@@ -108,10 +108,10 @@ svg.zoomed .cty.on{fill:var(--bg)!important}
 </style>
 <main>
   <section class="mapw" aria-label="Kaart">
-    <div class="mapui">
+    <h2 class="mapsub" id="sub"></h2>
+    <div class="fig"><div class="mapui">
       <button class="chip" id="back" hidden>← <span id="backT"></span></button>
-    </div>
-    <div class="fig"><div id="map" role="region" aria-label="Eesti kaart"></div></div>
+    </div><div id="map" role="region" aria-label="Eesti kaart"></div></div>
   </section>
 <style>
 aside{display:flex;flex-direction:column;max-height:calc(100dvh - 140px);position:sticky;top:0;overflow-y:auto;overscroll-behavior:contain}
@@ -169,6 +169,7 @@ footer{padding:14px max(4vw,16px);font-size:13px;color:var(--mute);border-top:1p
       <div class="filters" id="fk"></div>
       <div class="info" id="info" hidden></div>
       <div class="filters" id="fl" style="margin-top:6px"></div>
+      <a class="topf" id="topf" target="_blank" rel="noopener"></a>
     </div>
     <div class="list" id="list"></div>
   </aside>
@@ -401,7 +402,7 @@ function render(){
   const t=T[st.lang];
   document.documentElement.lang=st.lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
-  $('sub').textContent=t.sub;$('slog').textContent=t.slog;$('tabK').textContent=TABS[st.lang][0];$('tabM').textContent=TABS[st.lang][1];$('tabA').textContent=TABS[st.lang][2];$('tabC').textContent=TABS[st.lang][3];renderPages();{const W=WHY[st.lang];$('why').innerHTML=`<h2>${esc(W.h)}</h2><p class="lead">${esc(W.intro)}</p><div class="psl"><div class="pslh"><span>${esc(W.pl)}</span><span></span><span>${esc(W.sl)}</span></div>${W.sol.map((x,k)=>`<div class="pslr"><div class="pb">${esc(W.p[k])}</div><div class="arr" aria-hidden="true"><i>→</i></div><div class="sb">${esc(x)}</div></div>`).join('')}</div><div class="accs"><details class="acc"><summary>${esc(W.mh)}</summary><div class="accb"><p class="vis">${esc(W.m)}</p></div></details><details class="acc"><summary>${esc(W.vh)}</summary><div class="accb"><p class="vis">${esc(W.v)}</p></div></details></div>`}$('topf').textContent=PRIV[st.lang].top+' ↗';$('topf').href=FORM;{const P=PRIV[st.lang],FL={"et": ["Andmed", "Kontakt"], "ru": ["Данные", "Контакт"], "en": ["Data", "Contact"]}[st.lang];$('foot').innerHTML=`<p class="flinks"><a href="#andmekaitse">${esc(FL[0])}</a> · <a href="#kontakt">${esc(FL[1])}</a> · <a href="${FORM}" target="_blank" rel="noopener">${esc(P.add)} ↗</a></p>`}$('q').placeholder=t.hs;$('q').setAttribute('aria-label',t.search);
+  $('sub').textContent=t.sub;$('tabK').textContent=TABS[st.lang][0];$('tabM').textContent=TABS[st.lang][1];$('tabA').textContent=TABS[st.lang][2];$('tabC').textContent=TABS[st.lang][3];renderPages();{const W=WHY[st.lang];$('why').innerHTML=`<h2>${esc(W.h)}</h2><p class="lead">${esc(W.intro)}</p><div class="psl"><div class="pslh"><span>${esc(W.pl)}</span><span></span><span>${esc(W.sl)}</span></div>${W.sol.map((x,k)=>`<div class="pslr"><div class="pb">${esc(W.p[k])}</div><div class="arr" aria-hidden="true"><i>→</i></div><div class="sb">${esc(x)}</div></div>`).join('')}</div><div class="accs"><details class="acc"><summary>${esc(W.mh)}</summary><div class="accb"><p class="vis">${esc(W.m)}</p></div></details><details class="acc"><summary>${esc(W.vh)}</summary><div class="accb"><p class="vis">${esc(W.v)}</p></div></details></div>`}$('topf').textContent=PRIV[st.lang].top+' ↗';$('topf').href=FORM;{const P=PRIV[st.lang],FL={"et": ["Andmed", "Kontakt"], "ru": ["Данные", "Контакт"], "en": ["Data", "Contact"]}[st.lang];$('foot').innerHTML=`<p class="flinks"><a href="#andmekaitse">${esc(FL[0])}</a> · <a href="#kontakt">${esc(FL[1])}</a> · <a href="${FORM}" target="_blank" rel="noopener">${esc(P.add)} ↗</a></p>`}$('q').placeholder=t.hs;$('q').setAttribute('aria-label',t.search);
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
   const fk=[['',t.allk],['kp',t.k.kp],['pn',t.k.pn],['nc',SRC[st.lang].nck]],fl=[['',t.alll],['et','ET'],['ru','RU'],['en','EN'],['uk','UA']];
   $('fk').innerHTML=fk.map(([v,l])=>`<button class="f${v==='nc'?' fnc':''}" data-k="${v}" aria-pressed="${st.k===v}">${esc(l)}</button>`).join('');
