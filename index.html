@@ -33,7 +33,7 @@ button,input{font:inherit;color:inherit}
 <body>
 <style>
 header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:16px max(4vw,16px) 12px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:.3em}h1 .logo{width:.9em;height:.9em;flex:none}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:.3em}h1 .logo{width:.9em;height:.9em;flex:none}h1 .home{color:inherit;text-decoration:none;display:flex;align-items:center;gap:.3em;border-radius:8px}h1 .home:focus-visible{outline:2px solid var(--c3);outline-offset:4px}
 .sub{margin:6px 0 0;color:var(--ink);font-weight:500;max-width:60ch}.slog{margin:2px 0 0;color:var(--mute);font-size:14.5px;font-style:italic}
 .mapsub{margin:0 0 10px;font-size:22px;font-weight:600;color:var(--ink)}.topf{display:inline-block;margin-top:10px;font-size:14px;font-weight:500;color:var(--c4)}
 .hctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hctl .hsrch{width:250px;flex:none;margin:0!important;height:44px;border-radius:999px!important;padding:0 18px!important}
@@ -49,7 +49,7 @@ h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;lett
 @media(max-width:600px){header .hctl .hsrch{width:100%;order:3}.hctl{gap:6px;flex-wrap:wrap;justify-content:flex-start}.tabs{max-width:100%;overflow-x:auto}.tabs button{padding:0 9px;font-size:13.5px;white-space:nowrap}.lang button{min-width:34px!important;font-size:13.5px}}
 </style>
 <header>
-  <div><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2343e6"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>Psühholoogide Radar</h1></div>
+  <div><h1><a href="./" id="home" class="home" aria-label="Psühholoogide Radar – avaleht"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2343e6"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>Psühholoogide Radar</a></h1></div>
   <div class="hctl"><input class="srch hsrch" id="q" type="search" autocomplete="off"><nav class="tabs" role="tablist"><button role="tab" data-v="kaart" id="tabK"></button><button role="tab" data-v="miks" id="tabM"></button><button role="tab" data-v="andmekaitse" id="tabA"></button><button role="tab" data-v="kontakt" id="tabC"></button></nav>
   <div class="lang" role="group" aria-label="Keel / Язык / Language">
     <button data-l="et">ET</button><button data-l="ru">RU</button><button data-l="en">EN</button>
@@ -435,6 +435,7 @@ $('fl').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b)
 $('ft').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(b){st.f=b.dataset.tf;render();drawPoints()}});
 $('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();if(location.hash&&VIEWS[location.hash]){history.replaceState(null,'',location.pathname+location.search);showView()}render();drawPoints()});
 $('back').addEventListener('click',back);
+$('home').addEventListener('click',e=>{e.preventDefault();if(location.hash)history.replaceState(null,'',location.pathname+location.search);st.k='';st.l='';st.f='';st.q='';st.io=false;$('q').value='';showView();if(map){map.invalidateSize();reset()}else render();window.scrollTo(0,0)});
 const VIEWS={'#miks':'why','#andmekaitse':'priv','#kontakt':'kont'};
 function showView(){const v=VIEWS[location.hash]||'';document.querySelector('main').hidden=!!v;['why','priv','kont'].forEach(id=>$(id).hidden=id!==v);
   [['tabK',''],['tabM','why'],['tabA','priv'],['tabC','kont']].forEach(([t,id])=>$(t).setAttribute('aria-selected',id===v));if(!v&&map)requestAnimationFrame(()=>map.invalidateSize())}
