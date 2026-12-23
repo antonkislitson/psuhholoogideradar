@@ -185,6 +185,7 @@ main{grid-template-columns:minmax(0,1fr) clamp(430px,36vw,560px)}
 .disc{margin:10px 0 2px;font-size:13px;line-height:1.45;color:var(--mute)}.disc a{color:var(--c4)}
 .where .tkp{display:table}.where .tkp+br{display:none}
 @media(max-width:600px){.cnt .leg{margin-left:0;display:flex}}
+.li{margin:-8px 0 20px}.li a{display:inline-flex;align-items:center;gap:8px;color:var(--c4);font-weight:500}
 .info .onl{margin:8px 0 0}
 .topf{margin-top:8px}
 .list{container-type:inline-size}
@@ -327,7 +328,7 @@ function renderPages(){
   const blk=x=>Array.isArray(x)?`<ul>${x.map(y=>`<li>${md(y)}</li>`).join('')}</ul>`:`<p class="vis">${md(x)}</p>`;
   const acc=([t,ps,f])=>`<details class="acc"><summary>${esc(t)}</summary><div class="accb">${ps.map(blk).join('')}${f?`<p class="vis"><a class="chip" href="${FORM}" target="_blank" rel="noopener">${esc(FB)}</a></p>`:''}</div></details>`;
   $('priv').innerHTML=`<h2>${esc(P.h)}</h2><p class="lead">${md(P.lead)}</p><div class="accs">${P.s.map(acc).join('')}</div>`;
-  $('kont').innerHTML=`<h2>${esc(K.h)}</h2><p class="lead">${esc(K.lead)}</p><div class="accs">${K.s.map(acc).join('')}<details class="acc crisis" open><summary>${esc(K.crisis.h)}</summary><div class="accb"><ul>${K.crisis.l.map(([n,d])=>`<li><b>${esc(n)}</b> – ${esc(d)}</li>`).join('')}</ul></div></details></div>`;
+  $('kont').innerHTML=`<h2>${esc(K.h)}</h2><p class="lead">${esc(K.lead)}</p><p class="li"><a href="https://www.linkedin.com/in/anton-kislits%C3%B5n-733a3117a/" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Anton Kislitsõn · LinkedIn</a></p><div class="accs">${K.s.map(acc).join('')}<details class="acc crisis" open><summary>${esc(K.crisis.h)}</summary><div class="accb"><ul>${K.crisis.l.map(([n,d])=>`<li><b>${esc(n)}</b> – ${esc(d)}</li>`).join('')}</ul></div></details></div>`;
 }
 const CN={ru:{'Harju maakond':'Харьюмаа','Hiiu maakond':'Хийумаа','Ida-Viru maakond':'Ида-Вирумаа','Järva maakond':'Ярвамаа','Jõgeva maakond':'Йыгевамаа','Lääne maakond':'Ляэнемаа','Lääne-Viru maakond':'Ляэне-Вирумаа','Pärnu maakond':'Пярнумаа','Põlva maakond':'Пылвамаа','Rapla maakond':'Рапламаа','Saare maakond':'Сааремаа','Tartu maakond':'Тартумаа','Valga maakond':'Валгамаа','Viljandi maakond':'Вильяндимаа','Võru maakond':'Вырумаа'}};
 let st={lang:'et',m:null,o:null,ps:null,k:'',l:'',f:'',q:''};
