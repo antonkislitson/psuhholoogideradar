@@ -50,7 +50,7 @@ h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;lett
 @media(max-width:600px){header .hctl .hsrch{width:100%;order:3}.hctl{gap:6px;flex-wrap:wrap;justify-content:flex-start}.tabs{max-width:100%;overflow-x:auto}.tabs button{padding:0 9px;font-size:13.5px;white-space:nowrap}.lang button{min-width:34px!important;font-size:13.5px}}
 </style>
 <header>
-  <div><h1><a href="./" id="home" class="home" aria-label="Psühholoogide Radar – avaleht"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2343e6"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>Psühholoogide Radar</a></h1></div>
+  <div><h1><a href="./" id="home" class="home" aria-label="Psühholoogide Radar – avaleht"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2343e6"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg>Psühholoogide Radar</a></h1><p class="sub" data-t="sub"></p></div>
   <div class="hctl"><input class="srch hsrch" id="q" type="search" autocomplete="off"><nav class="tabs" role="tablist"><button role="tab" data-v="kaart" id="tabK"></button><button role="tab" data-v="miks" id="tabM"></button><button role="tab" data-v="andmekaitse" id="tabA"></button><button role="tab" data-v="kontakt" id="tabC"></button></nav>
   <div class="lang" role="group" aria-label="Keel / Язык / Language">
     <button data-l="et">ET</button><button data-l="ru">RU</button><button data-l="en">EN</button>
@@ -186,6 +186,7 @@ main{grid-template-columns:minmax(0,1fr) clamp(430px,36vw,560px)}
 .where .tkp{display:table}.where .tkp+br{display:none}
 @media(max-width:600px){.cnt .leg{margin-left:0;display:flex}}
 .li{margin:-8px 0 20px}.li a{display:inline-flex;align-items:center;gap:8px;color:var(--c4);font-weight:500}
+.sub{font-size:15.5px;line-height:1.35;color:var(--mute)}
 .info .onl{margin:8px 0 0}
 .topf{margin-top:8px}
 .list{container-type:inline-size}
@@ -218,7 +219,7 @@ footer .flinks{margin:0 0 6px;font-size:14px}footer .flinks a{color:var(--c4)}
 <script>
 {
 const T={
-et:{sub:'Eesti psühholoogid kaardil',slog:'Abi peab olema usaldusväärne, arusaadav ja läbipaistev.',all:'Kogu Eesti',online:'Online',few:'vähe',many:'palju',load:'Laadin kaarti…',
+et:{sub:'Leia kinnitatud kutsega psühholoog kaardilt',slog:'Abi peab olema usaldusväärne, arusaadav ja läbipaistev.',all:'Kogu Eesti',online:'Online',few:'vähe',many:'palju',load:'Laadin kaarti…',
  cnt:n=>n===1?'1 spetsialist':n+' spetsialisti',search:'Otsi nime või asutust…',hs:'Otsi nime järgi…',allk:'Kõik kutsed',alll:'Kõik keeled',
  ok:'Kutse kinnitatud',chk:'Kontrollimisel – nimi registris erineb',reg:'Kutseregister nr',until:'kehtib kuni',addrs:n=>n+' vastuvõtukohta',
  none:'Siin piirkonnas meie andmetes kinnitatud kutsega spetsialiste veel ei ole.',tryOn:'Vaata online-vastuvõttu',nores:'Filtritele vastavaid spetsialiste ei leitud.',
@@ -226,7 +227,7 @@ et:{sub:'Eesti psühholoogid kaardil',slog:'Abi peab olema usaldusväärne, arus
  sv:{n:'Nõustamine',t:'Psühhoteraapia'},g:{c:'lapsed',y:'noorukid',f:'pered',p:'paarid',a:'täiskasvanud'},
  L:{et:'eesti',ru:'vene',en:'inglise',uk:'ukraina'},onl:'Veebis, üle Eesti',allt:'Kõik vastuvõtud',tks:'Saatekirjaga (Tervisekassa)',tkn:'Tasuline',tk:{y:'Asutusel on Tervisekassa leping',h:'Haigla · küsi ambulatoorset vastuvõttu',n:'Tasuline',pa:'Perearstikeskuse nimistu patsientidele'},
  foot:'Allikad: Sotsiaalkindlustusamet / Ohvriabi „Vaimse tervise spetsialistid 19.11.2026 seisuga“; kutseregister.ee, kontrollitud 03.12.2026; Terviseameti avaandmed 06.12.2026; Tervisekassa lepingupartnerid (21.10.2026); kaart ja aadressid: Maa-amet (haldusjaotus 01.11.2026, In-ADS 04.12.2026). Kutse puudumine registris ei tähenda halba spetsialisti – kutset saab ka peita. Prototüüp.'},
-ru:{sub:'Психологи Эстонии на карте',slog:'Помощь должна быть достоверной, понятной и прозрачной.',all:'Вся Эстония',online:'Онлайн',few:'мало',many:'много',load:'Загружаю карту…',
+ru:{sub:'Найдите на карте психолога с подтверждённой квалификацией',slog:'Помощь должна быть достоверной, понятной и прозрачной.',all:'Вся Эстония',online:'Онлайн',few:'мало',many:'много',load:'Загружаю карту…',
  cnt:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'специалист':a>=2&&a<=4&&(b<12||b>14)?'специалиста':'специалистов')},search:'Поиск по имени или учреждению…',hs:'Поиск по имени…',allk:'Все квалификации',alll:'Все языки',
  ok:'Квалификация подтверждена',chk:'На проверке – имя в регистре отличается',reg:'Регистр квалификаций №',until:'действует до',addrs:n=>'мест приёма: '+n,
  none:'В этом месте в наших данных пока нет специалистов с подтверждённой квалификацией.',tryOn:'Посмотреть онлайн-приём',nores:'По выбранным фильтрам никого не найдено.',
@@ -234,7 +235,7 @@ ru:{sub:'Психологи Эстонии на карте',slog:'Помощь �
  sv:{n:'Консультирование',t:'Психотерапия'},g:{c:'дети',y:'подростки',f:'семьи',p:'пары',a:'взрослые'},
  L:{et:'эстонский',ru:'русский',en:'английский',uk:'украинский'},onl:'Онлайн, по всей Эстонии',allt:'Любой приём',tks:'По направлению (Tervisekassa)',tkn:'Платно',tk:{y:'У учреждения договор с Tervisekassa',h:'Больница · уточните амбулаторный приём',n:'Платно',pa:'Для пациентов центра семейных врачей'},
  foot:'Источники: Департамент социального страхования / Ohvriabi «Vaimse tervise spetsialistid 19.11.2026 seisuga»; kutseregister.ee, проверено 03.12.2026; открытые данные Terviseamet 06.12.2026; партнёры Tervisekassa (21.10.2026); карта и адреса: Maa-amet (административное деление 01.11.2026, In-ADS 04.12.2026). Отсутствие квалификации в регистре не означает плохого специалиста – сертификат можно скрыть. Прототип.'},
-en:{sub:'Psychologists in Estonia on one map',slog:'Help should be reliable, clear and transparent.',all:'All Estonia',online:'Online',few:'few',many:'many',load:'Loading map…',
+en:{sub:'Find a psychologist with a verified qualification on the map',slog:'Help should be reliable, clear and transparent.',all:'All Estonia',online:'Online',few:'few',many:'many',load:'Loading map…',
  cnt:n=>n===1?'1 specialist':n+' specialists',search:'Search name or practice…',hs:'Search by name…',allk:'All qualifications',alll:'All languages',
  ok:'Qualification verified',chk:'Under review – name differs in register',reg:'Register no.',until:'valid until',addrs:n=>n+' locations',
  none:'Our data has no specialists with a verified qualification here yet.',tryOn:'See online sessions',nores:'Nobody matches these filters.',
