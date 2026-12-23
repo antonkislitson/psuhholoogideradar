@@ -337,7 +337,7 @@ const cname=m=>m==='online'?T[st.lang].online:st.lang==='ru'?CN.ru[m]||m:st.lang
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fOk=x=>!st.f||(st.f==='s'?(x.tk==='y'||x.tk==='h'):x.tk===st.f);
-const match=p=>(st.k==='nc'?p.nc:!p.nc&&(!st.k||p.k.includes(st.k)))&&(!st.l||p.l.includes(st.l))&&p.pl.some(fOk)&&(!st.q||(p.n+' '+p.pl.map(x=>x.o).join(' ')).toLowerCase().includes(st.q));
+const match=p=>(st.k==='nc'?p.nc:st.k?!p.nc&&p.k.includes(st.k):!p.nc||!!st.q)&&(!st.l||p.l.includes(st.l))&&p.pl.some(fOk)&&(!st.q||(p.n+' '+p.pl.map(x=>x.o).join(' ')).toLowerCase().includes(st.q));
 const inScope=x=>st.ps?st.ps.has(x.pt):st.o?x.ov===st.o:st.m?x.m===st.m:true;
 const people=()=>D.people.filter(p=>match(p)&&p.pl.some(x=>fOk(x)&&inScope(x)));
 // ---------- Leaflet map ----------
@@ -457,7 +457,7 @@ function render(){
   else if(st.o)ttl=st.o;else if(st.m)ttl=cname(st.m);
   $('ttl').textContent=ttl;
   $('cnt').textContent=(st.o&&!st.ps?cname(st.m)+' · ':'')+t.cnt(list.length);
-  if(st.k!=='nc')$('cnt').insertAdjacentHTML('beforeend',`<span class="leg"><i class="okd" aria-hidden="true"></i>${esc(UI[st.lang].leg)}</span>`);
+  if(st.k!=='nc'&&!list.some(p=>p.nc))$('cnt').insertAdjacentHTML('beforeend',`<span class="leg"><i class="okd" aria-hidden="true"></i>${esc(UI[st.lang].leg)}</span>`);
   const L=$('list');
   if(list.length)L.innerHTML=list.map(card).join('');
   else{const anyAt=st.m&&D.people.some(p=>p.pl.some(inScope));
