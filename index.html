@@ -337,7 +337,8 @@ try{const s=localStorage.getItem('radar-lang');if(T[s])st.lang=s}catch(e){}
 const cname=m=>m==='online'?T[st.lang].online:st.lang==='ru'?CN.ru[m]||m:st.lang==='en'?m.replace(' maakond',' County'):m;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const fOk=x=>!st.f||(st.f==='s'?(x.tk==='y'||x.tk==='h'):x.tk===st.f);
+const tks=x=>x.tk==='yn'?['y','n']:x.tk?[x.tk]:[];
+const fOk=x=>!st.f||tks(x).some(k=>st.f==='s'?(k==='y'||k==='h'):k===st.f);
 const match=p=>(st.k==='nc'?p.nc:st.k?!p.nc&&p.k.includes(st.k):!p.nc||!!st.q)&&(!st.l||p.l.includes(st.l))&&p.pl.some(fOk)&&(!st.q||(p.n+' '+p.pl.map(x=>x.o).join(' ')).toLowerCase().includes(st.q));
 const inScope=x=>st.ps?st.ps.has(x.pt):st.o?x.ov===st.o:st.m?x.m===st.m:true;
 const people=()=>D.people.filter(p=>match(p)&&p.pl.some(x=>fOk(x)&&inScope(x)));
@@ -431,7 +432,7 @@ function card(p,i){
   <div class="tags">${p.sv.map(s=>`<span class="tag">${esc(t.sv[s])}</span>`).join('')}${p.l.map(l=>`<span class="tag l" title="${esc(t.L[l]||l)}">${esc(l==='uk'?'UA':l.toUpperCase())}</span>`).join('')}</div>
   ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}</div>
   <div class="where">${pls.map(x=>`<div class="pl"><b>${esc(x.o||'')}</b><br>${x.m==='online'?esc(t.onl):esc([x.a,x.c].filter(Boolean).join(', '))}${!st.m&&x.m!=='online'?' · '+esc(cname(x.m)):''}
-   ${x.tk?`<div class="tkp tk-${x.tk}">${esc(t.tk[x.tk])}</div>`:''}${site(x.w)}</div>`).join('')}</div>
+   ${tks(x).map(k=>`<div><span class="tkp tk-${k}">${esc(t.tk[k])}</span></div>`).join('')}${site(x.w)}</div>`).join('')}</div>
   </article>`;
 }
 function render(){
