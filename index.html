@@ -432,7 +432,7 @@ function card(p,i){
   <div class="tags">${p.sv.map(s=>`<span class="tag">${esc(t.sv[s])}</span>`).join('')}${p.l.map(l=>`<span class="tag l" title="${esc(t.L[l]||l)}">${esc(l==='uk'?'UA':l.toUpperCase())}</span>`).join('')}</div>
   ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}</div>
   <div class="where">${pls.map(x=>`<div class="pl"><b>${esc(x.o||'')}</b><br>${x.m==='online'?esc(t.onl):esc([x.a,x.c].filter(Boolean).join(', '))}${!st.m&&x.m!=='online'?' · '+esc(cname(x.m)):''}
-   ${tks(x).map(k=>`<div><span class="tkp tk-${k}">${esc(t.tk[k])}</span></div>`).join('')}${site(x.w)}</div>`).join('')}</div>
+   ${tks(x).map(k=>`<div class="tkp tk-${k}">${esc(t.tk[k])}</div>`).join('<br>')}${site(x.w)}</div>`).join('')}</div>
   </article>`;
 }
 function render(){
