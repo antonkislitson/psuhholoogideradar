@@ -428,7 +428,7 @@ function card(p,i){
   return `<article class="card" style="animation-delay:${Math.min(i,12)*45}ms">
   <div class="who"><h3>${esc(p.n)}${!p.nc&&!p.chk?`<span class="ver"><i class="okd" role="img" aria-label="${esc(t.ok)}" title="${esc(t.ok)}"></i>${p.nr?(n=>p.lk?`<a href="${esc(p.lk)}" target="_blank" rel="noopener" title="${esc(t.reg+' '+n)}" aria-label="${esc(t.reg+' '+n)}">${st.lang==='ru'?'№':st.lang==='en'?'no.':'nr'} ${esc(n)}</a>`:esc(n))(p.nr.split(';')[0]):''}</span>`:''}</h3>
   ${p.nc?`<div class="badge nc"><i aria-hidden="true">i</i>${esc(SRC[st.lang].ncb)}</div>${p.ks&&!['puudub','.'].includes(p.ks)?`<div class="reg">${esc(SRC[st.lang].self)}: ${esc(p.ks)}</div>`:''}`:p.chk?`<div class="badge chk"><i aria-hidden="true">?</i>${t.chk}</div>`:''}
-  ${p.nc?'':`<div class="kut">${main.map(k=>esc(t.k[k])).join(' · ')}${spec.length?' <span class="reg">+ '+esc(spec.join(', '))+'</span>':''}</div>`}
+  ${p.nc?'':`<div class="kut">${main.length?main.map(k=>esc(t.k[k])).join(' · ')+(spec.length?' <span class="reg">+ '+esc(spec.join(', '))+'</span>':''):esc(spec.join(', ').replace(/^./,c=>c.toUpperCase()))}</div>`}
   <div class="tags">${p.sv.map(s=>`<span class="tag">${esc(t.sv[s])}</span>`).join('')}${p.l.map(l=>`<span class="tag l" title="${esc(t.L[l]||l)}">${esc(l==='uk'?'UA':l.toUpperCase())}</span>`).join('')}</div>
   ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}</div>
   <div class="where">${pls.map(x=>`<div class="pl"><b>${esc(x.o||'')}</b><br>${x.m==='online'?esc(t.onl):esc([x.a,x.c].filter(Boolean).join(', '))}${!st.m&&x.m!=='online'?' · '+esc(cname(x.m)):''}${x.on?'<br>'+esc(t.onl):''}
