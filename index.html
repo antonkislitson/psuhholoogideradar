@@ -183,6 +183,7 @@ main{grid-template-columns:minmax(0,1fr) clamp(430px,36vw,560px)}
 .card h3{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.ver{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:400;color:var(--mute)}.ver a{color:inherit}
 .cnt .leg{display:inline-flex;align-items:center;gap:6px;margin-left:14px;font-size:14px}.leg .okd{width:14px;height:14px;background:radial-gradient(circle,#fff 0 2.4px,#1f8a4c 3px)}
 .disc{margin:10px 0 2px;font-size:13px;line-height:1.45;color:var(--mute)}.disc a{color:var(--c4)}
+.kd{margin-top:8px;font-size:12.5px;color:var(--mut,inherit);opacity:.75}
 .where .tkp{display:table}.where .tkp+br{display:none}
 @media(max-width:600px){.cnt .leg{margin-left:0;display:flex}}
 .li{margin:-8px 0 20px}.li a{display:inline-flex;align-items:center;gap:8px;color:var(--c4);font-weight:500}
@@ -223,7 +224,7 @@ et:{sub:'Leia kinnitatud kutsega psühholoog kaardilt',slog:'Abi peab olema usal
  cnt:n=>n===1?'1 spetsialist':n+' spetsialisti',search:'Otsi nime või asutust…',hs:'Otsi nime järgi…',allk:'Kõik kutsed',alll:'Kõik keeled',
  ok:'Kutse kinnitatud',chk:'Kontrollimisel – nimi registris erineb',reg:'Kutseregister nr',until:'kehtib kuni',addrs:n=>n+' vastuvõtukohta',
  none:'Siin piirkonnas meie andmetes kinnitatud kutsega spetsialiste veel ei ole.',tryOn:'Vaata online-vastuvõttu',nores:'Filtritele vastavaid spetsialiste ei leitud.',
- k:{kp:'Kliiniline psühholoog',pn:'Psühholoog-nõustaja',pt:'psühhoterapeut',lp:'lapsepsühholoog',np:'neuropsühholoog',kk:'kohtupsühholoog',pe:'pereterapeut',ko:'koolipsühholoog'},
+ k:{kp:'Kliiniline psühholoog',pn:'Psühholoog-nõustaja',pt:'psühhoterapeut',lp:'lapsepsühholoog',np:'neuropsühholoog',kk:'kohtupsühholoog',pe:'pereterapeut'},
  sv:{n:'Nõustamine',t:'Psühhoteraapia'},g:{c:'lapsed',y:'noorukid',f:'pered',p:'paarid',a:'täiskasvanud'},
  L:{et:'eesti',ru:'vene',en:'inglise',uk:'ukraina'},onl:'Veebis, üle Eesti',allt:'Kõik vastuvõtud',tks:'Saatekirjaga (Tervisekassa)',tkn:'Tasuline',tk:{y:'Asutusel on Tervisekassa leping',h:'Haigla · küsi ambulatoorset vastuvõttu',n:'Tasuline',pa:'Perearstikeskuse nimistu patsientidele'},
  foot:'Allikad: Sotsiaalkindlustusamet / Ohvriabi „Vaimse tervise spetsialistid 19.11.2026 seisuga“; kutseregister.ee, kontrollitud 03.12.2026; Terviseameti avaandmed 06.12.2026; Tervisekassa lepingupartnerid (21.10.2026); kaart ja aadressid: Maa-amet (haldusjaotus 01.11.2026, In-ADS 04.12.2026). Kutse puudumine registris ei tähenda halba spetsialisti – kutset saab ka peita. Prototüüp.'},
@@ -231,7 +232,7 @@ ru:{sub:'Найдите на карте психолога с подтвержд
  cnt:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'специалист':a>=2&&a<=4&&(b<12||b>14)?'специалиста':'специалистов')},search:'Поиск по имени или учреждению…',hs:'Поиск по имени…',allk:'Все квалификации',alll:'Все языки',
  ok:'Квалификация подтверждена',chk:'На проверке – имя в регистре отличается',reg:'Регистр квалификаций №',until:'действует до',addrs:n=>'мест приёма: '+n,
  none:'В этом месте в наших данных пока нет специалистов с подтверждённой квалификацией.',tryOn:'Посмотреть онлайн-приём',nores:'По выбранным фильтрам никого не найдено.',
- k:{kp:'Клинический психолог',pn:'Психолог-консультант',pt:'психотерапевт',lp:'детский психолог',np:'нейропсихолог',kk:'судебный психолог',pe:'семейный терапевт',ko:'школьный психолог'},
+ k:{kp:'Клинический психолог',pn:'Психолог-консультант',pt:'психотерапевт',lp:'детский психолог',np:'нейропсихолог',kk:'судебный психолог',pe:'семейный терапевт'},
  sv:{n:'Консультирование',t:'Психотерапия'},g:{c:'дети',y:'подростки',f:'семьи',p:'пары',a:'взрослые'},
  L:{et:'эстонский',ru:'русский',en:'английский',uk:'украинский'},onl:'Онлайн, по всей Эстонии',allt:'Любой приём',tks:'По направлению (Tervisekassa)',tkn:'Платно',tk:{y:'У учреждения договор с Tervisekassa',h:'Больница · уточните амбулаторный приём',n:'Платно',pa:'Для пациентов центра семейных врачей'},
  foot:'Источники: Департамент социального страхования / Ohvriabi «Vaimse tervise spetsialistid 19.11.2026 seisuga»; kutseregister.ee, проверено 03.12.2026; открытые данные Terviseamet 06.12.2026; партнёры Tervisekassa (21.10.2026); карта и адреса: Maa-amet (административное деление 01.11.2026, In-ADS 04.12.2026). Отсутствие квалификации в регистре не означает плохого специалиста – сертификат можно скрыть. Прототип.'},
@@ -239,7 +240,7 @@ en:{sub:'Find a psychologist with a verified qualification on the map',slog:'Hel
  cnt:n=>n===1?'1 specialist':n+' specialists',search:'Search name or practice…',hs:'Search by name…',allk:'All qualifications',alll:'All languages',
  ok:'Qualification verified',chk:'Under review – name differs in register',reg:'Register no.',until:'valid until',addrs:n=>n+' locations',
  none:'Our data has no specialists with a verified qualification here yet.',tryOn:'See online sessions',nores:'Nobody matches these filters.',
- k:{kp:'Clinical psychologist',pn:'Counselling psychologist',pt:'psychotherapist',lp:'child psychologist',np:'neuropsychologist',kk:'forensic psychologist',pe:'family therapist',ko:'school psychologist'},
+ k:{kp:'Clinical psychologist',pn:'Counselling psychologist',pt:'psychotherapist',lp:'child psychologist',np:'neuropsychologist',kk:'forensic psychologist',pe:'family therapist'},
  sv:{n:'Counselling',t:'Psychotherapy'},g:{c:'children',y:'teens',f:'families',p:'couples',a:'adults'},
  L:{et:'Estonian',ru:'Russian',en:'English',uk:'Ukrainian'},onl:'Online, anywhere in Estonia',allt:'Any access',tks:'With referral (Health Insurance Fund)',tkn:'Paid',tk:{y:'Practice has a Health Insurance Fund contract',h:'Hospital · ask about outpatient visits',n:'Paid',pa:'For the health centre’s own patients'},
  foot:'Sources: Social Insurance Board / Ohvriabi “Vaimse tervise spetsialistid 19.11.2026 seisuga”; kutseregister.ee, checked 03.12.2026; Health Board open data 06.12.2026; Health Insurance Fund partners (21.10.2026); map and addresses: Estonian Land Board (administrative units 01.11.2026, In-ADS 04.12.2026). No qualification in the register does not mean a poor specialist – holders can hide it. Prototype.'}};
@@ -257,6 +258,7 @@ en:{lk:'Qualifications:',ll:'Languages of sessions:',lt:'How to get an appointme
  disc:'The data comes from third-party sources and may be outdated or unconfirmed. Check with the practice before your visit.',more:'More about the data',
  s:['Shows specialists in hospitals and at practices with a Health Insurance Fund contract. Ask there about sessions with a doctor’s referral.','The contract belongs to the practice, not the specialist. Ask the practice who sees people with a referral and whether they take new patients.'],
  n:['These specialists offer paid sessions. They may also see people with a referral – ask the practice.']}};
+const KD='03.12.2026',KDL={et:'Kontroll',ru:'Проверка',en:'Checked'},RN={ko:{et:'Kutseregistris: koolipsühholoog',ru:'В регистре: школьный психолог',en:'In the register: school psychologist'}};
 const FN={kp:[1,2],pn:[1,2],nc:[0,1,0,0,0]};
 const SRC={"et": {"kp": "Allikas: Kutsekoda, kutsestandard „Kliiniline psühholoog, tase 7“ (lühendatud)", "pn": "Allikas: Kutsekoda, kutsestandard „Psühholoog-nõustaja, tase 7“", "more": "Loe edasi", "less": "Näita vähem", "nck": "Kutset registrist ei leitud", "ncb": "Kutset registrist ei leitud", "self": "Enda märgitud"}, "ru": {"kp": "Источник: Kutsekoda, профессиональный стандарт «Kliiniline psühholoog, tase 7» (сокращённый перевод)", "pn": "Источник: Kutsekoda, профессиональный стандарт «Psühholoog-nõustaja, tase 7» (перевод)", "more": "Читать дальше", "less": "Свернуть", "nck": "Квалификация в регистре не найдена", "ncb": "Квалификация в регистре не найдена", "self": "Указано самим"}, "en": {"kp": "Source: Kutsekoda, occupational standard “Kliiniline psühholoog, tase 7” (shortened translation)", "pn": "Source: Kutsekoda, occupational standard “Psühholoog-nõustaja, tase 7” (translated)", "more": "Read more", "less": "Show less", "nck": "Not found in register", "ncb": "Not found in register", "self": "Self-reported"}};
 const site=w=>{if(!w)return'';let u=String(w).trim().split(/\s+ja\s+|\s+/)[0];if(!/\./.test(u))return'';if(!/^https?:\/\//i.test(u))u='https://'+u;
@@ -427,10 +429,10 @@ function card(p,i){
   const pls=p.pl.filter(x=>fOk(x)&&(!st.m||inScope(x)));
   return `<article class="card" style="animation-delay:${Math.min(i,12)*45}ms">
   <div class="who"><h3>${esc(p.n)}${!p.nc&&!p.chk?`<span class="ver"><i class="okd" role="img" aria-label="${esc(t.ok)}" title="${esc(t.ok)}"></i>${p.nr?(n=>p.lk?`<a href="${esc(p.lk)}" target="_blank" rel="noopener" title="${esc(t.reg+' '+n)}" aria-label="${esc(t.reg+' '+n)}">${st.lang==='ru'?'№':st.lang==='en'?'no.':'nr'} ${esc(n)}</a>`:esc(n))(p.nr.split(';')[0]):''}</span>`:''}</h3>
-  ${p.nc?`<div class="badge nc"><i aria-hidden="true">i</i>${esc(SRC[st.lang].ncb)}</div>${p.ks&&!['puudub','.'].includes(p.ks)?`<div class="reg">${esc(SRC[st.lang].self)}: ${esc(p.ks)}</div>`:''}`:p.chk?`<div class="badge chk"><i aria-hidden="true">?</i>${t.chk}</div>`:''}
+  ${p.nc&&RN[p.rn]?`<div class="reg">${esc(RN[p.rn][st.lang])}</div>`:p.nc?`<div class="badge nc"><i aria-hidden="true">i</i>${esc(SRC[st.lang].ncb)}</div>${p.ks&&!['puudub','.'].includes(p.ks)?`<div class="reg">${esc(SRC[st.lang].self)}: ${esc(p.ks)}</div>`:''}`:p.chk?`<div class="badge chk"><i aria-hidden="true">?</i>${t.chk}</div>`:''}
   ${p.nc?'':`<div class="kut">${main.length?main.map(k=>esc(t.k[k])).join(' · ')+(spec.length?' <span class="reg">+ '+esc(spec.join(', '))+'</span>':''):esc(spec.join(', ').replace(/^./,c=>c.toUpperCase()))}</div>`}
   <div class="tags">${p.sv.map(s=>`<span class="tag">${esc(t.sv[s])}</span>`).join('')}${p.l.map(l=>`<span class="tag l" title="${esc(t.L[l]||l)}">${esc(l==='uk'?'UA':l.toUpperCase())}</span>`).join('')}</div>
-  ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}</div>
+  ${p.g.length?`<div class="grp">${p.g.map(g=>`<span>${esc(t.g[g])}</span>`).join('')}</div>`:''}<div class="kd">${esc(KDL[st.lang])}: ${esc(p.kd||KD)}</div></div>
   <div class="where">${pls.map(x=>`<div class="pl"><b>${esc(x.o||'')}</b><br>${x.m==='online'?esc(t.onl):esc([x.a,x.c].filter(Boolean).join(', '))}${!st.m&&x.m!=='online'?' · '+esc(cname(x.m)):''}${x.on?'<br>'+esc(t.onl):''}
    ${tks(x).map(k=>`<div class="tkp tk-${k}">${esc(t.tk[k])}</div>`).join('<br>')}${site(x.w)}</div>`).join('')}</div>
   </article>`;
