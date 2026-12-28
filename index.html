@@ -188,7 +188,7 @@ main{grid-template-columns:minmax(0,1fr) clamp(430px,36vw,560px)}
 @media(max-width:600px){.cnt .leg{margin-left:0;display:flex}}
 .li{margin:-8px 0 20px}.li a{display:inline-flex;align-items:center;gap:8px;color:var(--c4);font-weight:500}
 .sub{font-size:15.5px;line-height:1.35;color:var(--mute)}
-.info .onl{margin:8px 0 0}
+.info .onl{margin:8px 0 0}.info .ncn{margin:8px 0 0;font-weight:500}.info .ncn a{color:inherit}
 .topf{margin-top:8px}
 .list{container-type:inline-size}
 .where .pl:first-child{border-top:0;margin-top:0;padding-top:0}
@@ -258,6 +258,7 @@ en:{lk:'Qualifications:',ll:'Languages of sessions:',lt:'How to get an appointme
  disc:'The data comes from third-party sources and may be outdated or unconfirmed. Check with the practice before your visit.',more:'More about the data',
  s:['Shows specialists in hospitals and at practices with a Health Insurance Fund contract. Ask there about sessions with a doctor’s referral.','The contract belongs to the practice, not the specialist. Ask the practice who sees people with a referral and whether they take new patients.'],
  n:['These specialists offer paid sessions. They may also see people with a referral – ask the practice.']}};
+const NCN={et:['Spetsialistil võib olla ka muu kutse, näiteks pereterapeut, koolipsühholoog või spordipsühholoog.','Kontrolli kutseregistrist'],ru:['У специалиста может быть другая квалификация, например семейный терапевт, школьный или спортивный психолог.','Проверить в регистре квалификаций'],en:['The specialist may hold another qualification, such as family therapist, school psychologist or sport psychologist.','Check the professional register']};
 const KD='03.12.2026',KDL={et:'Kontroll',ru:'Проверка',en:'Checked'};
 const FN={kp:[1,2],pn:[1,2],nc:[0,1,0,0,0]};
 const SRC={"et": {"kp": "Allikas: Kutsekoda, kutsestandard „Kliiniline psühholoog, tase 7“ (lühendatud)", "pn": "Allikas: Kutsekoda, kutsestandard „Psühholoog-nõustaja, tase 7“", "more": "Loe edasi", "less": "Näita vähem", "nck": "Kutset registrist ei leitud", "ncb": "Kutset registrist ei leitud", "self": "Enda märgitud"}, "ru": {"kp": "Источник: Kutsekoda, профессиональный стандарт «Kliiniline psühholoog, tase 7» (сокращённый перевод)", "pn": "Источник: Kutsekoda, профессиональный стандарт «Psühholoog-nõustaja, tase 7» (перевод)", "more": "Читать дальше", "less": "Свернуть", "nck": "Квалификация в регистре не найдена", "ncb": "Квалификация в регистре не найдена", "self": "Указано самим"}, "en": {"kp": "Source: Kutsekoda, occupational standard “Kliiniline psühholoog, tase 7” (shortened translation)", "pn": "Source: Kutsekoda, occupational standard “Psühholoog-nõustaja, tase 7” (translated)", "more": "Read more", "less": "Show less", "nck": "Not found in register", "ncb": "Not found in register", "self": "Self-reported"}};
@@ -450,7 +451,7 @@ function render(){
   $('tinfo').hidden=!u[st.f||'-'];$('tinfo').innerHTML=(u[st.f||'-']||[]).map(x=>`<p>${esc(x)}</p>`).join('');
   const inf=INFO[st.lang][st.k];
   $('info').hidden=!inf;$('info').className='info'+(st.k==='nc'?' warn':'');
-  if(inf){const op=st.io,P=op?inf.p:inf.p.slice(0,1);$('info').innerHTML=`${inf.h?`<h4>${esc(inf.h)}</h4>`:''}<div class="${op?'':'clamp'}">${P.map((x,i)=>{const f=(FN[st.k]||[])[i];return `<p>${esc(x)}${f?`<sup class="fn">${f}</sup>`:''}</p>`}).join('')}</div><button class="more" id="infMore" aria-expanded="${!!op}">${esc(SRC[st.lang][op?'less':'more'])}</button><p class="onl">${esc(u.onl)}</p>${op?`<ol class="src">${inf.src.map(([t,u],i)=>`<li id="fn${i+1}"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol>`:''}`;$('infMore').onclick=()=>{st.io=!st.io;render()}}
+  if(inf){const op=st.io,P=op?inf.p:inf.p.slice(0,1);$('info').innerHTML=`${inf.h?`<h4>${esc(inf.h)}</h4>`:''}<div class="${op?'':'clamp'}">${P.map((x,i)=>{const f=(FN[st.k]||[])[i];return `<p>${esc(x)}${f?`<sup class="fn">${f}</sup>`:''}</p>`}).join('')}</div><button class="more" id="infMore" aria-expanded="${!!op}">${esc(SRC[st.lang][op?'less':'more'])}</button>${st.k==='nc'?`<p class="ncn">${esc(NCN[st.lang][0])} <a href="https://www.kutseregister.ee/et/kutsed/avalik_kutsetunnistused/" target="_blank" rel="noopener">${esc(NCN[st.lang][1])}</a></p>`:''}<p class="onl">${esc(u.onl)}</p>${op?`<ol class="src">${inf.src.map(([t,u],i)=>`<li id="fn${i+1}"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol>`:''}`;$('infMore').onclick=()=>{st.io=!st.io;render()}}
   $('fl').innerHTML=fl.map(([v,l])=>`<button class="f" data-lf="${v}" aria-pressed="${st.l===v}" ${v?`title="${esc(t.L[v])}"`:''}>${esc(l)}</button>`).join('');
   $('ft').innerHTML=[['s',t.tks],['n',t.tkn]].map(([v,l])=>`<button class="f" data-tf="${v}" aria-pressed="${st.f===v}">${esc(l)}</button>`).join('');
   if(!D)return;
