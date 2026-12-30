@@ -237,6 +237,15 @@ header .hctl .hsrch{grid-column:1/-1;grid-row:2}
 .addme{gap:8px 14px!important}
 .tl{display:none}.ts{display:inline}
 }
+/* Päise nupud ilma halli raamita, hiirega üle liikudes helesinine taust */
+header .tabs,header .lang{border-color:transparent;background:none}
+header .tabs button,header .lang button{transition:background .2s ease,color .2s ease}
+header .hctl .hsrch{border-color:transparent;background:#f3f5fd;transition:background .2s ease,box-shadow .2s ease}
+header .hctl .hsrch:focus{background:#fff;outline:none;box-shadow:0 0 0 2px var(--c3)}
+@media(hover:hover){
+.tabs button:not([aria-selected=true]):hover,.lang button:not([aria-pressed=true]):hover{background:var(--c0);color:var(--c4)}
+header .hctl .hsrch:hover:not(:focus){background:var(--c0)}
+}
 </style>
 <section class="why" id="why" hidden></section>
 <section class="why" id="priv" hidden></section>
