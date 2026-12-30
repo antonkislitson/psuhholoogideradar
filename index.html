@@ -219,6 +219,24 @@ body.app .mapw{grid-column:1;grid-row:2;min-height:0}body.app .fig{min-height:0}
 body.app aside{grid-column:2;grid-row:2/4;max-height:none;position:static;min-height:0}
 body.app>footer{grid-column:1;grid-row:3;padding-top:4px;padding-bottom:4px;border-right:1px solid var(--line)}
 }
+.ts{display:none}
+/* Telefonis: nupp kaardi ja loendi vahel, menüü ja keeled ühel real, otsing nende all */
+@media(max-width:900px){
+body.app{display:flex;flex-direction:column}
+body.app>main{display:contents}
+body.app .mapw{order:1}body.app .fig{flex:none}
+body.app>footer{order:2;border-top:0;border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px}
+body.app aside{order:3}body.app #topf{display:none}
+}
+@media(max-width:600px){
+.hctl{flex-wrap:nowrap;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 6px}
+.tabs{grid-column:1;grid-row:1;gap:0;justify-content:space-between;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:0 clamp(4px,1.7vw,9px)!important;font-size:clamp(11.5px,3.25vw,13.5px)!important;flex:none}
+.lang{grid-column:2;grid-row:1}.lang button{min-width:clamp(27px,7.6vw,34px)!important;font-size:clamp(11.5px,3.25vw,13.5px)!important}
+header .hctl .hsrch{grid-column:1/-1;grid-row:2}
+.addme{gap:8px 14px!important}
+.tl{display:none}.ts{display:inline}
+}
 </style>
 <section class="why" id="why" hidden></section>
 <section class="why" id="priv" hidden></section>
@@ -454,7 +472,7 @@ function render(){
   const t=T[st.lang];
   document.documentElement.lang=st.lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
-  $('tabK').textContent=TABS[st.lang][0];$('tabM').textContent=TABS[st.lang][1];$('tabA').textContent=TABS[st.lang][2];$('tabC').textContent=TABS[st.lang][3];renderPages();{const W=WHY[st.lang];$('why').innerHTML=`<h2>${esc(W.h)}</h2><p class="lead">${esc(W.intro)}</p><p class="lead">${esc({et:"Radari looja on Anton Kislitsõn, Tartu Ülikooli kliinilise psühholoogia magistrant.",ru:"Создатель Radar – Антон Кислицын (Anton Kislitsõn), магистрант клинической психологии Тартуского университета.",en:"Radar was created by Anton Kislitsõn, a master’s student in clinical psychology at the University of Tartu."}[st.lang])}</p><div class="psl"><div class="pslh"><span>${esc(W.pl)}</span><span></span><span>${esc(W.sl)}</span></div>${W.sol.map((x,k)=>`<div class="pslr"><div class="pb">${esc(W.p[k])}</div><div class="arr" aria-hidden="true"><i>→</i></div><div class="sb">${esc(x)}</div></div>`).join('')}</div><div class="accs"><details class="acc"><summary>${esc(W.mh)}</summary><div class="accb"><p class="vis">${esc(W.m)}</p></div></details><details class="acc"><summary>${esc(W.vh)}</summary><div class="accb"><p class="vis">${esc(W.v)}</p></div></details></div>`}$('topf').textContent=PRIV[st.lang].top;$('topf').href=FORM;{const [h,q,a]={et:['Oled spetsialist?','Näed viga või sind ei ole kaardil?','Lisa või paranda andmeid'],ru:['Вы специалист?','Видите ошибку или вас нет на карте?','Добавить или исправить данные'],en:['Are you a specialist?','See a mistake or not on the map?','Add or correct your details']}[st.lang];$('foot').innerHTML=`<div class="addme"><p class="aq"><b>${esc(h)}</b> ${esc(q)}</p><a class="ab" href="${FORM}" target="_blank" rel="noopener">${esc(a)}</a></div>`}$('q').placeholder=t.hs;$('q').setAttribute('aria-label',t.search);
+  $('tabK').textContent=TABS[st.lang][0];$('tabM').innerHTML=`<span class="tl">${esc(TABS[st.lang][1])}</span><span class="ts">${{et:'Radarist',ru:'О Radar',en:'About'}[st.lang]}</span>`;$('tabA').textContent=TABS[st.lang][2];$('tabC').textContent=TABS[st.lang][3];renderPages();{const W=WHY[st.lang];$('why').innerHTML=`<h2>${esc(W.h)}</h2><p class="lead">${esc(W.intro)}</p><p class="lead">${esc({et:"Radari looja on Anton Kislitsõn, Tartu Ülikooli kliinilise psühholoogia magistrant.",ru:"Создатель Radar – Антон Кислицын (Anton Kislitsõn), магистрант клинической психологии Тартуского университета.",en:"Radar was created by Anton Kislitsõn, a master’s student in clinical psychology at the University of Tartu."}[st.lang])}</p><div class="psl"><div class="pslh"><span>${esc(W.pl)}</span><span></span><span>${esc(W.sl)}</span></div>${W.sol.map((x,k)=>`<div class="pslr"><div class="pb">${esc(W.p[k])}</div><div class="arr" aria-hidden="true"><i>→</i></div><div class="sb">${esc(x)}</div></div>`).join('')}</div><div class="accs"><details class="acc"><summary>${esc(W.mh)}</summary><div class="accb"><p class="vis">${esc(W.m)}</p></div></details><details class="acc"><summary>${esc(W.vh)}</summary><div class="accb"><p class="vis">${esc(W.v)}</p></div></details></div>`}$('topf').textContent=PRIV[st.lang].top;$('topf').href=FORM;{const [h,q,a]={et:['Oled spetsialist?','Näed viga või sind ei ole kaardil?','Lisa või paranda andmeid'],ru:['Вы специалист?','Видите ошибку или вас нет на карте?','Добавить или исправить данные'],en:['Are you a specialist?','See a mistake or not on the map?','Add or correct your details']}[st.lang];$('foot').innerHTML=`<div class="addme"><p class="aq"><b>${esc(h)}</b> ${esc(q)}</p><a class="ab" href="${FORM}" target="_blank" rel="noopener">${esc(a)}</a></div>`}$('q').placeholder=t.hs;$('q').setAttribute('aria-label',t.search);
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
   const fk=[['kp',t.k.kp],['pn',t.k.pn],['nc',SRC[st.lang].nck]],fl=[['et','ET'],['ru','RU'],['en','EN'],['uk','UA']];
   $('fk').innerHTML=fk.map(([v,l])=>`<button class="f${v==='nc'?' fnc':''}" data-k="${v}" aria-pressed="${st.k===v}">${esc(l)}</button>`).join('');
