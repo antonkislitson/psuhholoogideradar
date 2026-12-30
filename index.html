@@ -210,6 +210,15 @@ footer .addme{display:flex;flex-wrap:wrap;align-items:center;justify-content:fle
 .why h3{margin:0 0 10px;font-size:19px;font-weight:600;color:var(--c4)}
 .why ul,.why ol{margin:0;padding-left:20px}.why li{margin:0 0 6px;font-size:15px;line-height:1.5}
 @media(max-width:700px){.why2{grid-template-columns:1fr}}
+/* Arvutis mahub kaardivaade ühele ekraanile: keritakse ainult spetsialistide loendit */
+@media(min-width:901px) and (min-height:560px){
+body.app{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(430px,36vw,560px);grid-template-rows:auto minmax(0,1fr) auto}
+body.app>header{grid-column:1/-1;padding-top:12px;padding-bottom:10px}
+body.app>main{display:contents}
+body.app .mapw{grid-column:1;grid-row:2;min-height:0}body.app .fig{min-height:0}
+body.app aside{grid-column:2;grid-row:2/4;max-height:none;position:static;min-height:0}
+body.app>footer{grid-column:1;grid-row:3;padding-top:4px;padding-bottom:4px;border-right:1px solid var(--line)}
+}
 </style>
 <section class="why" id="why" hidden></section>
 <section class="why" id="priv" hidden></section>
@@ -482,7 +491,7 @@ $('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();if(
 $('back').addEventListener('click',back);
 $('home').addEventListener('click',e=>{e.preventDefault();if(location.hash)history.replaceState(null,'',location.pathname+location.search);st.k='';st.l='';st.f='';st.q='';st.io=false;$('q').value='';showView();if(map){map.invalidateSize();reset()}else render();window.scrollTo(0,0)});
 const VIEWS={'#miks':'why','#andmekaitse':'priv','#kontakt':'kont'};
-function showView(){const v=VIEWS[location.hash]||'';document.querySelector('main').hidden=!!v;['why','priv','kont'].forEach(id=>$(id).hidden=id!==v);
+function showView(){const v=VIEWS[location.hash]||'';document.querySelector('main').hidden=!!v;document.body.classList.toggle('app',!v);['why','priv','kont'].forEach(id=>$(id).hidden=id!==v);
   [['tabK',''],['tabM','why'],['tabA','priv'],['tabC','kont']].forEach(([t,id])=>$(t).setAttribute('aria-selected',id===v));if(!v&&map)requestAnimationFrame(()=>map.invalidateSize())}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
   const h={miks:'#miks',andmekaitse:'#andmekaitse',kontakt:'#kontakt'}[b.dataset.v];
